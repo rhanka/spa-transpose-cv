@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib": "./src/lib",
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "svelte-kit sync && vite build",
@@ -11,16 +15,16 @@
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/kit": "^2.70.4",
-    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "autoprefixer": "^10.4.17",
     "postcss": "^8.5.23",
-    "svelte": "^5.0.0",
+    "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tailwindcss": "^3.4.4",
-    "typescript": "^5.9.3",
-    "vite": "^6.4.6"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
   },
   "dependencies": {
     "@lucide/svelte": "^0.562.0",
@@ -29,8 +33,5 @@
     "@sentropic/design-system-tokens": "^0.7.0",
     "@simplewebauthn/browser": "^13.3.0",
     "marked": "^17.0.5"
-  },
-  "overrides": {
-    "cookie": "^0.7.2"
   }
 }

@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
-  import { createSession, uploadFiles, markReady, startProcessing } from '$lib/api';
-  import type { TemplateRenderer } from '$lib/api';
-  import TenantBuilderForm from '$lib/components/TenantBuilderForm.svelte';
-  import { sessionId, sessionPassword } from '$lib/stores/session';
-  import { tenantConfig, tenantSlug } from '$lib/stores/tenant';
-  import { buildTenantPath, DEFAULT_TENANT_SLUG } from '$lib/tenant';
-  import ModelSelector from '$lib/components/ModelSelector.svelte';
+  import { createSession, uploadFiles, markReady, startProcessing } from '#lib/api.js';
+  import type { TemplateRenderer } from '#lib/api.js';
+  import TenantBuilderForm from '#lib/components/TenantBuilderForm.svelte';
+  import { sessionId, sessionPassword } from '#lib/stores/session.js';
+  import { tenantConfig, tenantSlug } from '#lib/stores/tenant.js';
+  import { buildTenantPath, DEFAULT_TENANT_SLUG } from '#lib/tenant.js';
+  import ModelSelector from '#lib/components/ModelSelector.svelte';
   import {
     Alert,
     Button,
@@ -32,11 +32,11 @@
     return value === 'generic' || value === 'legacy-scalian' ? value : undefined;
   }
 
-  const currentTenantSlug = $derived($page.params.tenant ?? $tenantSlug);
+  const currentTenantSlug = $derived(page.params.tenant ?? $tenantSlug);
   const currentTenantName = $derived($tenantConfig?.displayName ?? 'Sent Tech');
   const isDefaultTenant = $derived(currentTenantSlug === DEFAULT_TENANT_SLUG);
   const isScalianTenant = $derived(currentTenantSlug === 'scalian');
-  const rendererOverride = $derived(getRendererOverride($page.url.searchParams.get('renderer')));
+  const rendererOverride = $derived(getRendererOverride(page.url.searchParams.get('renderer')));
   const conversionTagline = "De 1h30 à 15 min par CV. Uploadez un lot, ajoutez un prompt d'orientation, et laissez l'IA transformer chaque profil en parallèle.";
   const pageTitle = $derived(
     isDefaultTenant && pageMode === 'builder'

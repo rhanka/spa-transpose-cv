@@ -27,13 +27,13 @@
     type AdminPasskeySessionResponse,
     type TenantMarketplaceAssetName,
     type TenantMarketplacePublication,
-  } from '$lib/api';
+  } from '#lib/api.js';
   import {
     getAdminWebAuthnErrorMessage,
     isAdminWebAuthnSupported,
     startAdminPasskeyAuthentication,
     startAdminPasskeyRegistration,
-  } from '$lib/services/admin-webauthn-client';
+  } from '#lib/services/admin-webauthn-client.js';
 
   const ADMIN_TOKEN_STORAGE_KEY = 'cv-transpose-admin-token';
   const ADMIN_EMAIL_STORAGE_KEY = 'cv-transpose-admin-email';

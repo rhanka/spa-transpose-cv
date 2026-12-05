@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Card } from '@sentropic/design-system-svelte';
-  import { getModels, type ProviderInfo } from '$lib/api';
+  import { getModels, type ProviderInfo } from '#lib/api.js';
 
   let { selected = $bindable('') }: { selected?: string } = $props();
 

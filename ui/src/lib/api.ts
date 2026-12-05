@@ -1,4 +1,4 @@
-import { DEFAULT_TENANT_SLUG, type TenantConfig } from '$lib/tenant';
+import { DEFAULT_TENANT_SLUG, type TenantConfig } from '#lib/tenant.js';
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialCreationOptionsJSON,

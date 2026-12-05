@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { onDestroy } from 'svelte';
   import { marked } from 'marked';
   import {
@@ -9,10 +9,10 @@
     type FileStatus,
     type SseData,
     type StreamEvent,
-  } from '$lib/api';
-  import { buildTenantPath } from '$lib/tenant';
-  import { sessionPassword } from '$lib/stores/session';
-  import { tenantConfig, tenantSlug } from '$lib/stores/tenant';
+  } from '#lib/api.js';
+  import { buildTenantPath } from '#lib/tenant.js';
+  import { sessionPassword } from '#lib/stores/session.js';
+  import { tenantConfig, tenantSlug } from '#lib/stores/tenant.js';
   import {
     Alert,
     Badge,
@@ -24,8 +24,8 @@
     ProgressBar,
   } from '@sentropic/design-system-svelte';
 
-  const id = $derived($page.params.id ?? '');
-  const currentTenantSlug = $derived($page.params.tenant ?? $tenantSlug);
+  const id = $derived(page.params.id ?? '');
+  const currentTenantSlug = $derived(page.params.tenant ?? $tenantSlug);
   const homeHref = $derived(buildTenantPath(currentTenantSlug, '/'));
   const shareUrl = $derived(typeof window === 'undefined' ? '' : `${window.location.origin}${buildTenantPath(currentTenantSlug, `/session/${id}`)}`);
 
