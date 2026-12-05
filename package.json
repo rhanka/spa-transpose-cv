@@ -6,7 +6,6 @@
     "cookie": "^0.7.2",
     "@sveltejs/kit": {
       "cookie": "^0.7.2"
-    },
-    "esbuild": "^0.28.2"
+    }
   }
 }
