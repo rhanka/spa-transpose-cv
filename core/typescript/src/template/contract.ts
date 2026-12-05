@@ -86,9 +86,9 @@ export const templateContractSchema = z.object({
     repeatable: z.boolean(),
   })).min(1),
   styleTokens: z.object({
-    colors: z.record(z.string().trim().min(1)),
-    fonts: z.record(z.union([z.string().trim().min(1), z.number()])),
-    spacing: z.record(z.union([z.string().trim().min(1), z.number()])),
+    colors: z.record(z.string(), z.string().trim().min(1)),
+    fonts: z.record(z.string(), z.union([z.string().trim().min(1), z.number()])),
+    spacing: z.record(z.string(), z.union([z.string().trim().min(1), z.number()])),
   }),
   rendering: templateRenderingSchema,
   output: z.object({
@@ -115,7 +115,7 @@ export const legacyTemplateSeedSchema = z.object({
   outputNaming: z.string().trim().min(1).optional(),
 }).passthrough();
 
-export const legacyThemeSeedSchema = z.record(z.string()).optional();
+export const legacyThemeSeedSchema = z.record(z.string(), z.string()).optional();
 
 type LegacyTemplateSeed = z.infer<typeof legacyTemplateSeedSchema>;
 type LegacyThemeSeed = z.infer<typeof legacyThemeSeedSchema>;
