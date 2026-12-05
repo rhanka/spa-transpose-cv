@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { onDestroy } from 'svelte';
   import { ThemeProvider } from '@sentropic/design-system-svelte';
   import { sentTechTheme } from '@sentropic/design-system-themes';
   import '../app.css';
-  import Disclaimer from '$lib/components/Disclaimer.svelte';
-  import { fetchTenantConfig } from '$lib/api';
-  import { applyTenantBranding, applyTenantTheme, buildTenantPath, DEFAULT_TENANT_SLUG, resolveTenantSlugFromPath } from '$lib/tenant';
-  import { tenantConfig, tenantLoadError, tenantSlug } from '$lib/stores/tenant';
+  import Disclaimer from '#lib/components/Disclaimer.svelte';
+  import { fetchTenantConfig } from '#lib/api.js';
+  import { applyTenantBranding, applyTenantTheme, buildTenantPath, DEFAULT_TENANT_SLUG, resolveTenantSlugFromPath } from '#lib/tenant.js';
+  import { tenantConfig, tenantLoadError, tenantSlug } from '#lib/stores/tenant.js';
 
   let { children } = $props();
   let loadingTenant = $state(false);
@@ -16,9 +16,9 @@
   const activeTenantSlug = $derived($tenantSlug);
   const activeBranding = $derived($tenantConfig?.branding);
   const homeHref = $derived(buildTenantPath(activeTenantSlug, '/'));
-  const isAdminRoute = $derived($page.url.pathname.startsWith('/admin'));
+  const isAdminRoute = $derived(page.url.pathname.startsWith('/admin'));
   const showDefaultWordmark = $derived(activeTenantSlug === DEFAULT_TENANT_SLUG && activeBranding?.logoPath === '/SENT-logo.png');
-  const isDefaultLanding = $derived(activeTenantSlug === DEFAULT_TENANT_SLUG && $page.url.pathname === '/');
+  const isDefaultLanding = $derived(activeTenantSlug === DEFAULT_TENANT_SLUG && page.url.pathname === '/');
   const sentTechNavLinks = [
     { label: 'Services', href: 'https://www.sent-tech.ca/#services' },
     { label: 'Secteurs', href: 'https://www.sent-tech.ca/#sectors' },
@@ -65,7 +65,7 @@
       return;
     }
 
-    syncTenant($page.url.pathname);
+    syncTenant(page.url.pathname);
   });
 
   onDestroy(() => {

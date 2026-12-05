@@ -1,5 +1,5 @@
 import { writable, derived } from 'svelte/store';
-import type { FileStatus } from '$lib/api';
+import type { FileStatus } from '#lib/api.js';
 
 export const sessionId = writable<string | null>(null);
 export const sessionPassword = writable<string>('');

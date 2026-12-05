@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button, Card, Checkbox, FileUploader, Input } from '@sentropic/design-system-svelte';
-  import { createTenantViaAdmin, requestClaimOtp, type AdminTenantCreateResponse, type ClaimOtpResponse } from '$lib/api';
+  import { createTenantViaAdmin, requestClaimOtp, type AdminTenantCreateResponse, type ClaimOtpResponse } from '#lib/api.js';
 
   let companyUrl = $state('');
   let corporateEmail = $state('');

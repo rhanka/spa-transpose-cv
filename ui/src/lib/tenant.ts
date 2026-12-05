@@ -1,5 +1,7 @@
+import { RESERVED_TENANT_SEGMENTS } from './tenant-segments.js';
+
+export { RESERVED_TENANT_SEGMENTS };
 export const DEFAULT_TENANT_SLUG = '_default';
-export const RESERVED_TENANT_SEGMENTS = new Set(['admin', 'api', 'session']);
 
 export interface TenantTheme {
   primaryColor?: string;
