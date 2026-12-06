@@ -15,19 +15,31 @@ const envBoolean = z.union([z.boolean(), z.string()]).transform((value) => {
   throw new Error(`Invalid boolean value "${value}"`);
 });
 
-const envSchema = z.object({
+/** Exported for tests: the schema is the single source of the defaults. */
+export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   API_PORT: z.coerce.number().default(8686),
-  LLM_PROVIDER: z.enum(['anthropic', 'openai', 'mistral', 'gemini', 'cohere']).default('mistral'),
-  /** Opt-in: route LLM calls through the @sentropic/llm-mesh facade (Sentropic
-   * integration spike). When false (default), the concrete provider is used
-   * directly with no behavior change. */
-  LLM_MESH: envBoolean.default(false),
+  LLM_PROVIDER: z.enum(['anthropic', 'openai', 'mistral', 'gemini', 'cohere', 'muse']).default('mistral'),
+  /** Route every LLM call through @sentropic/llm-mesh (default). Set to false
+   * only to roll back the API-key providers to their direct SDK path; `muse`
+   * has no direct SDK path and stays unavailable while the mesh is off. */
+  LLM_MESH: envBoolean.default(true),
   ANTHROPIC_API_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   MISTRAL_API_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   COHERE_API_KEY: z.string().optional(),
+  /** Seat-backed provider (muse) keyring: directory holding the encrypted seat
+   * account records and their `.key` master key. Unset hides muse. */
+  SENTROPIC_LLM_MESH_KEYRING_DIR: z.string().optional(),
+  /** Name of the env var holding the 32-byte keyring master key — the name,
+   * never the key itself (resolved by `resolveKeyringMasterKey`). */
+  SENTROPIC_LLM_MESH_KEYRING_KEY: z.string().optional(),
+  /** Seat routing subject: the owner scope the enrolled seat accounts belong
+   * to. Unset hides muse. */
+  LLM_SEAT_OWNER_SCOPE_REF: z.string().optional(),
+  /** Seat routing subject: the principal acting for that owner scope. */
+  LLM_SEAT_PRINCIPAL_REF: z.string().optional(),
   CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
   SESSION_MAX_AGE_HOURS: z.coerce.number().default(48),
   MAX_CONCURRENT_AGENTS: z.coerce.number().default(10),

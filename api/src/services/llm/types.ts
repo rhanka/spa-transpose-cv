@@ -1,4 +1,6 @@
-export type ProviderId = 'anthropic' | 'openai' | 'mistral' | 'gemini' | 'cohere';
+// `muse` is the only seat-backed provider: it has no API key and runs on an
+// enrolled Muse account through the llm-mesh route planner.
+export type ProviderId = 'anthropic' | 'openai' | 'mistral' | 'gemini' | 'cohere' | 'muse';
 
 export interface LlmRequest {
   system: string;

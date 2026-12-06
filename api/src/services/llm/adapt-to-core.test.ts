@@ -10,6 +10,10 @@ import type {
   LlmStreamCallbacks,
 } from './types.js';
 
+// The mesh path is the default (LLM_MESH) and resolves the provider token from
+// the env before dispatch; the fake provider below still performs the SDK work.
+process.env.COHERE_API_KEY = 'test-key';
+
 test('adaptRegistryToCoreProvider returns an object with a complete() method', () => {
   const adapter = adaptRegistryToCoreProvider({ provider: 'mistral' });
   assert.equal(typeof adapter.complete, 'function');
@@ -39,7 +43,9 @@ function makeFakeProvider(): {
   const captured: { req?: LlmRequest; mode?: 'generate' | 'generateStream' } = {};
   const config: LlmProviderConfig = {
     id: 'cohere',
-    modelId: 'fake-model',
+    // llm-mesh 0.38.x resolves the model against its catalog before dispatch,
+    // so a fake provider still has to name a catalog model.
+    modelId: 'command-a-reasoning-08-2025',
     label: 'Fake',
     costPer1MInput: 0,
     costPer1MOutput: 0,
@@ -133,7 +139,10 @@ test('adapter routes to generateStream() when onDelta is provided, forwards reas
     { kind: 'content', text: 'content-chunk-2' },
   ]);
 
-  assert.equal(result.text, 'streamed-final-text');
+  // Through the mesh the streamed text is the concatenation of the content
+  // deltas (the adapter never trusts a provider-reported final string), while
+  // usage still comes from the terminal `done` event.
+  assert.equal(result.text, 'content-chunk-1content-chunk-2');
   assert.deepEqual(result.usage, { inputTokens: 33, outputTokens: 44 });
 });
 
