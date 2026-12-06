@@ -32,8 +32,8 @@ export const envSchema = z.object({
   /** Seat-backed provider (muse) keyring: directory holding the encrypted seat
    * account records and their `.key` master key. Unset hides muse. */
   SENTROPIC_LLM_MESH_KEYRING_DIR: z.string().optional(),
-  /** Name of the env var holding the 32-byte keyring master key — the name,
-   * never the key itself (resolved by `resolveKeyringMasterKey`). */
+  /** Optional 32-byte keyring master key (secret; 64 hex or 43-44 base64
+   * chars). Unset: the keyring uses the `.key` file of its directory. */
   SENTROPIC_LLM_MESH_KEYRING_KEY: z.string().optional(),
   /** Seat routing subject: the owner scope the enrolled seat accounts belong
    * to. Unset hides muse. */

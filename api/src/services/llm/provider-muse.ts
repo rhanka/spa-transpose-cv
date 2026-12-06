@@ -117,11 +117,15 @@ export function toMuseRequest(
   return mesh;
 }
 
+/** Env var that holds the keyring master key VALUE (a secret, referenced by name only). */
+export const KEYRING_MASTER_KEY_ENV = 'SENTROPIC_LLM_MESH_KEYRING_KEY' as const;
+
 export interface MuseSeatConfig {
   /** Directory holding the encrypted seat records and their `.key`. */
   readonly keyringDir: string;
-  /** Env var NAME holding the 32-byte master key, when the deployment holds it in env. */
-  readonly keyringKeyEnv?: string;
+  /** Env var name holding the 32-byte master key, set only when that var is
+   * non-empty. The key value itself is never copied into this config. */
+  readonly keyringKeyEnv?: typeof KEYRING_MASTER_KEY_ENV;
   readonly subject: VerifiedRoutingSubject;
 }
 
@@ -151,18 +155,19 @@ export function readMuseSeatConfig(source: MuseSeatEnvSource = env): MuseSeatCon
   const ownerScopeRef = source.LLM_SEAT_OWNER_SCOPE_REF?.trim();
   const principalRef = source.LLM_SEAT_PRINCIPAL_REF?.trim();
   if (!keyringDir || !ownerScopeRef || !principalRef) return null;
-  const keyringKeyEnv = source.SENTROPIC_LLM_MESH_KEYRING_KEY?.trim();
+  const hasKeyringKey = Boolean(source.SENTROPIC_LLM_MESH_KEYRING_KEY?.trim());
   return {
     keyringDir,
-    ...(keyringKeyEnv ? { keyringKeyEnv } : {}),
+    ...(hasKeyringKey ? { keyringKeyEnv: KEYRING_MASTER_KEY_ENV } : {}),
     subject: { ownerScopeRef, principalRef },
   };
 }
 
 /**
- * Encrypted keyring for seat accounts. The master key is resolved by NAME from
- * `SENTROPIC_LLM_MESH_KEYRING_KEY` (32 bytes as 64 hex / 43-44 base64 chars);
- * without it the keyring reads the `.key` file of its directory.
+ * Encrypted keyring for seat accounts. When `SENTROPIC_LLM_MESH_KEYRING_KEY`
+ * holds the master key (32 bytes as 64 hex / 43-44 base64 chars), it is read by
+ * that name through `resolveKeyringMasterKey`; otherwise the keyring reads the
+ * `.key` file of its directory.
  */
 export function createMuseSeatKeyring(config: MuseSeatConfig): KeyringAdapter {
   if (config.keyringKeyEnv) {

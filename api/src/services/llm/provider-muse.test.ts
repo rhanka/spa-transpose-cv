@@ -62,11 +62,13 @@ test('readMuseSeatConfig: null unless the keyring dir and both subject refs are 
 
   const withKeyEnv = readMuseSeatConfig({
     SENTROPIC_LLM_MESH_KEYRING_DIR: '/keyring',
-    SENTROPIC_LLM_MESH_KEYRING_KEY: 'KEYRING_MASTER_KEY',
+    SENTROPIC_LLM_MESH_KEYRING_KEY: 'fake-key-value-not-a-name',
     LLM_SEAT_OWNER_SCOPE_REF: 'owner:test',
     LLM_SEAT_PRINCIPAL_REF: 'principal:test',
   });
-  assert.equal(withKeyEnv?.keyringKeyEnv, 'KEYRING_MASTER_KEY');
+  // The config carries the env var NAME, never the key value.
+  assert.equal(withKeyEnv?.keyringKeyEnv, 'SENTROPIC_LLM_MESH_KEYRING_KEY');
+  assert.ok(!JSON.stringify(withKeyEnv).includes('fake-key-value-not-a-name'));
 });
 
 test('isMuseSeatAvailable: hidden when the keyring env is unset', async () => {
