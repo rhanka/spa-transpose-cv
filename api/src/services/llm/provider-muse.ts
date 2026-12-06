@@ -94,6 +94,16 @@ export function museReasoningEffort(budget?: number): MuseReasoningEffort {
  * cv request → mesh request for Muse. Carries only `reasoning.effort`: the
  * numeric budget is never forwarded as `reasoning.budgetTokens`, and
  * `reasoning.enabled` / `providerOptions` are never set (both are rejected).
+ *
+ * `responseFormat` is forwarded for the mesh contract but Muse has no enforced
+ * JSON mode in 0.38.13: `MuseRuntimeClient`'s `buildResponsesBody` has no
+ * `responseFormat`/`text.format` slot
+ * (`src/transport/muse-runtime-client.ts:173-241`), and the catalog declares
+ * only the conservative `tool-input-schema` (partial) structured-output level
+ * for muse (`src/catalog.ts:232-244`). JSON on this provider is prompt-guided,
+ * so a fenced or prose-wrapped reply stays possible; the core parser strips a
+ * Markdown fence before `JSON.parse`
+ * (`core/typescript/src/transpose.ts:175-183`).
  */
 export function toMuseRequest(
   req: LlmRequest,
@@ -284,6 +294,26 @@ function attemptUsage(
   return { inputTokens, outputTokens, estimated: false };
 }
 
+/**
+ * A mesh stream `error` event, carrying the provider code and status so the
+ * classification below does not mistake it for a client-side bad request.
+ * `NormalizedProviderError` is what the mesh projects upstream failures onto
+ * (`src/streaming.ts` `ErrorEvent`, filled from the Muse Responses failure in
+ * `src/transport/muse-runtime-client.ts:359-372`); the status is often absent
+ * because SSE failures have no HTTP response left to read.
+ */
+export class MuseStreamError extends Error {
+  readonly code: string | undefined;
+  readonly statusCode: number | undefined;
+
+  constructor(data: { message?: string; code?: string; statusCode?: number }) {
+    super(data.message ?? 'mesh stream error');
+    this.name = 'MuseStreamError';
+    this.code = data.code;
+    this.statusCode = data.statusCode;
+  }
+}
+
 /** Classify a failed muse attempt so the planner updates account health. */
 export function classifyMuseFailure(error: unknown): RouteFailureClassification {
   const normalized = normalizeProviderError('muse', error);
@@ -306,6 +336,14 @@ export function classifyMuseFailure(error: unknown): RouteFailureClassification 
       retryable: true,
       healthScope: 'transport',
     };
+  }
+  // A mid-stream failure without a status is a transport interruption, not a
+  // rejected request: the request was accepted and served. Muse reports the
+  // generic `error`/`response.failed` code for these, which carries no
+  // retryability. `network-unavailable` + transport scope is the closest rung
+  // of `RouteFailureClassification` (`src/routing-contracts.ts:161-177`).
+  if (error instanceof MuseStreamError && statusCode === undefined) {
+    return { reason: 'network-unavailable', retryable: true, healthScope: 'transport' };
   }
   return { reason: 'invalid-request', retryable: false, healthScope: 'route' };
 }
@@ -334,20 +372,23 @@ export class MuseSeatProvider implements LlmProvider {
     req: LlmRequest,
     cb: LlmStreamCallbacks,
   ): Promise<LlmResponse> {
-    return this.runAttempt(this.config.modelId, async (attempt) => {
+    return this.runAttempt(this.config.modelId, async (attempt, markDelivered) => {
       const stream = await attempt.stream(toMuseRequest(req, this.config.modelId));
-      return consumeStream(stream, cb);
+      return consumeStream(stream, cb, markDelivered);
     });
   }
 
-  /** Plan → prepareAttempt → dispatch → complete, retrying only uncommitted failures. */
+  /**
+   * Plan → prepareAttempt → dispatch → complete, retrying only uncommitted
+   * failures. `markDelivered` reports that upstream output already reached the
+   * caller; such a failure is never retried on another candidate.
+   */
   private async runAttempt<R>(
     modelId: string,
-    exec: (attempt: PreparedRouteAttempt) => Promise<AttemptResult<R>>,
+    exec: (attempt: PreparedRouteAttempt, markDelivered: () => void) => Promise<AttemptResult<R>>,
   ): Promise<R> {
     const { planner, subject } = this.runtime;
     const plan = await planner.plan(subject, { requestedModel: modelId });
-    let lastError: unknown;
     for (const [index, candidateRef] of plan.candidateRefs.entries()) {
       const attempt = await planner.prepareAttempt(
         subject,
@@ -356,24 +397,36 @@ export class MuseSeatProvider implements LlmProvider {
         randomUUID(),
         index,
       );
+      let delivered = false;
+      let completionStarted = false;
       try {
-        const { result, usage } = await exec(attempt);
+        const { result, usage } = await exec(attempt, () => {
+          delivered = true;
+        });
+        completionStarted = true;
         await attempt.complete(usage);
         return result;
       } catch (error) {
-        lastError = error;
+        // Same rule as the immo reference (`refresh-routed-mesh.ts:216,234`): a
+        // started completion already succeeded upstream, so rethrow instead of
+        // scoring it and buying a second generation.
+        if (completionStarted) throw error;
         const classification = classifyMuseFailure(error);
-        await attempt.recordOutcome(classification);
-        if (!classification.retryable || index + 1 >= plan.candidateRefs.length) throw error;
+        // Locally observed commitment: the caller saw deltas, so the planner
+        // must record a committed failure and cv must never re-stream the
+        // answer from another candidate.
+        await attempt.recordOutcome(delivered ? { ...classification, committed: true } : classification);
+        if (delivered || !classification.retryable || index + 1 >= plan.candidateRefs.length) throw error;
       }
     }
-    throw lastError ?? new Error('muse: route planner returned no candidates');
+    throw new Error('muse: route planner returned no candidates');
   }
 }
 
 async function consumeStream(
   stream: AsyncIterable<StreamEvent>,
   cb: LlmStreamCallbacks,
+  markDelivered: () => void,
 ): Promise<AttemptResult<LlmResponse>> {
   let text = '';
   let inputTokens: number | undefined;
@@ -381,9 +434,11 @@ async function consumeStream(
   for await (const event of stream) {
     switch (event.type) {
       case 'reasoning_delta':
+        markDelivered();
         cb.onThinking?.(event.data.delta);
         break;
       case 'content_delta':
+        markDelivered();
         cb.onContent?.(event.data.delta);
         text += event.data.delta;
         break;
@@ -392,7 +447,11 @@ async function consumeStream(
         outputTokens = event.data.usage?.outputTokens;
         break;
       case 'error':
-        throw new Error(event.data.message ?? 'mesh stream error');
+        throw new MuseStreamError({
+          message: event.data.message,
+          code: event.data.code,
+          statusCode: event.data.statusCode,
+        });
       default:
         break;
     }

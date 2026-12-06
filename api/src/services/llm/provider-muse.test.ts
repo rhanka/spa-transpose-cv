@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import test, { after } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_ROUTE_POLICY,
+  MuseRuntimeClient,
   type GenerateRequest,
   type GenerateResponse,
   type PreparedRouteAttempt,
@@ -15,17 +19,31 @@ import {
 import { KeyringInsecurePermissionsError } from '@sentropic/llm-mesh/node';
 import {
   classifyMuseFailure,
+  createMuseSeatKeyring,
   getMuseSeatRuntime,
   isMuseSeatAvailable,
+  KEYRING_MASTER_KEY_ENV,
   MUSE_PROVIDER_CONFIG,
   museReasoningEffort,
   MuseSeatProvider,
+  MuseStreamError,
   readMuseSeatConfig,
   resetMuseSeatRuntime,
   toMuseRequest,
   type MuseSeatConfig,
   type MuseSeatRuntime,
 } from './provider-muse.js';
+
+/** Temporary keyring root: inside the worktree, never `/tmp`. */
+const API_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+/** Throwaway 32-byte master key (64 hex chars); test material only. */
+const TEST_MASTER_KEY = '0f'.repeat(32);
+let keyringDir: string | undefined;
+
+after(async () => {
+  delete process.env[KEYRING_MASTER_KEY_ENV];
+  if (keyringDir) await rm(keyringDir, { recursive: true, force: true });
+});
 
 const SUBJECT: VerifiedRoutingSubject = {
   ownerScopeRef: 'owner:test',
@@ -69,6 +87,35 @@ test('readMuseSeatConfig: null unless the keyring dir and both subject refs are 
   // The config carries the env var NAME, never the key value.
   assert.equal(withKeyEnv?.keyringKeyEnv, 'SENTROPIC_LLM_MESH_KEYRING_KEY');
   assert.ok(!JSON.stringify(withKeyEnv).includes('fake-key-value-not-a-name'));
+});
+
+test('createMuseSeatKeyring: reads back a secret from a real EncryptedFileKeyring', async () => {
+  keyringDir = await mkdtemp(join(API_ROOT, '.tmp-test-keyring-'));
+  assert.equal((await stat(keyringDir)).mode & 0o777, 0o700);
+  // The variable holds the key itself, exactly as the llm-mesh README sets it.
+  process.env[KEYRING_MASTER_KEY_ENV] = TEST_MASTER_KEY;
+
+  const config = readMuseSeatConfig({
+    SENTROPIC_LLM_MESH_KEYRING_DIR: keyringDir,
+    SENTROPIC_LLM_MESH_KEYRING_KEY: TEST_MASTER_KEY,
+    LLM_SEAT_OWNER_SCOPE_REF: 'owner:test',
+    LLM_SEAT_PRINCIPAL_REF: 'principal:test',
+  });
+  assert.ok(config);
+  assert.equal(config.keyringKeyEnv, KEYRING_MASTER_KEY_ENV);
+  assert.ok(!JSON.stringify(config).includes(TEST_MASTER_KEY));
+
+  const keyring = createMuseSeatKeyring(config);
+  await keyring.setSecret('muse:test-account', 'fake-seat-token');
+  assert.equal(await keyring.getSecret('muse:test-account'), 'fake-seat-token');
+  assert.equal(await keyring.getSecret('muse:absent'), null);
+  // Records are unreadable without the master key: a second keyring on the same
+  // directory with another key fails instead of returning the seat token.
+  const wrongKey = createMuseSeatKeyring({
+    ...config,
+    keyringKeyEnv: undefined,
+  });
+  await assert.rejects(wrongKey.getSecret('muse:test-account'), /master key is missing/);
 });
 
 test('isMuseSeatAvailable: hidden when the keyring env is unset', async () => {
@@ -300,6 +347,184 @@ test('classifyMuseFailure: maps the transport taxonomy without leaking messages'
   });
 });
 
+test('MuseSeatProvider.generateStream: a retryable failure after a delta is never retried', async () => {
+  const { planner, seen } = createFakePlanner(
+    {
+      stream: async () => streamOf([
+        { type: 'reasoning_delta', data: { delta: 'thinking' } },
+        { type: 'content_delta', data: { delta: 'half an answer' } },
+        {
+          type: 'error',
+          data: { providerId: 'muse', message: 'connection lost', statusCode: 503, retryable: true },
+        },
+      ]),
+    },
+    ['candidate:0', 'candidate:1'],
+  );
+  const provider = new MuseSeatProvider(fakeRuntime({ planner }));
+  const thinking: string[] = [];
+  const content: string[] = [];
+
+  await assert.rejects(
+    provider.generateStream(
+      { system: 's', userMessage: 'u', maxTokens: 64 },
+      { onThinking: (delta) => thinking.push(delta), onContent: (delta) => content.push(delta) },
+    ),
+    /connection lost/,
+  );
+
+  // One dispatch only: the second candidate is never prepared or called, so the
+  // caller sees one partial stream and not a duplicated answer.
+  assert.deepEqual(thinking, ['thinking']);
+  assert.deepEqual(content, ['half an answer']);
+  assert.deepEqual(seen.prepared, ['candidate:0']);
+  assert.equal(seen.requests.length, 1);
+  assert.deepEqual(seen.completed, []);
+  assert.deepEqual(seen.outcomes, [
+    { reason: 'provider-5xx', retryable: true, healthScope: 'transport', committed: true },
+  ]);
+});
+
+test('MuseSeatProvider: a complete() failure is terminal, never a second candidate', async () => {
+  const { planner, seen } = createFakePlanner(
+    {
+      generate: async () => generateResponse('first-attempt'),
+      completeError: Object.assign(new Error('keyring write failed'), { status: 503 }),
+    },
+    ['candidate:0', 'candidate:1'],
+  );
+  const provider = new MuseSeatProvider(fakeRuntime({ planner }));
+
+  await assert.rejects(
+    provider.generate({ system: 's', userMessage: 'u', maxTokens: 64 }),
+    /keyring write failed/,
+  );
+
+  assert.deepEqual(seen.prepared, ['candidate:0']);
+  assert.equal(seen.requests.length, 1);
+  // The attempt itself succeeded upstream: nothing is scored as a failure.
+  assert.deepEqual(seen.outcomes, []);
+  assert.deepEqual(seen.completed, []);
+});
+
+test('MuseSeatProvider.generateStream: a stream error keeps its code and status', async () => {
+  const { planner, seen } = createFakePlanner({
+    stream: async () => streamOf([
+      {
+        type: 'error',
+        data: { providerId: 'muse', message: 'bad reasoning', code: 'unsupported_projection', statusCode: 400, retryable: false },
+      },
+    ]),
+  });
+  const provider = new MuseSeatProvider(fakeRuntime({ planner }));
+
+  const error = await provider
+    .generateStream({ system: 's', userMessage: 'u', maxTokens: 64 }, {})
+    .then(() => null, (thrown: unknown) => thrown);
+
+  assert.ok(error instanceof MuseStreamError);
+  assert.equal(error.code, 'unsupported_projection');
+  assert.equal(error.statusCode, 400);
+  // A rejected request stays route-scoped, not transport-scoped.
+  assert.deepEqual(seen.outcomes, [
+    { reason: 'invalid-request', retryable: false, healthScope: 'route' },
+  ]);
+});
+
+test('classifyMuseFailure: a code-less stream error is a transport failure', async () => {
+  const { planner, seen } = createFakePlanner({
+    stream: async () => streamOf([
+      { type: 'error', data: { providerId: 'muse', message: 'upstream closed', code: 'error', retryable: false } },
+    ]),
+  });
+  const provider = new MuseSeatProvider(fakeRuntime({ planner }));
+
+  const error = await provider
+    .generateStream({ system: 's', userMessage: 'u', maxTokens: 64 }, {})
+    .then(() => null, (thrown: unknown) => thrown);
+
+  assert.deepEqual(classifyMuseFailure(error), {
+    reason: 'network-unavailable',
+    retryable: true,
+    healthScope: 'transport',
+  });
+  assert.deepEqual(seen.outcomes, [
+    { reason: 'network-unavailable', retryable: true, healthScope: 'transport' },
+  ]);
+  // A code-less stream error is retryable, but never once output was delivered.
+  assert.deepEqual(classifyMuseFailure(new MuseStreamError({})), {
+    reason: 'network-unavailable',
+    retryable: true,
+    healthScope: 'transport',
+  });
+});
+
+// --- real 0.38.13 client contract --------------------------------------------
+
+test('MuseRuntimeClient accepts toMuseRequest output: effort only on the wire', async () => {
+  const wire: { url: string; body: Record<string, unknown> }[] = [];
+  const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    wire.push({ url: String(input), body: JSON.parse(String(init?.body)) as Record<string, unknown> });
+    return new Response(
+      JSON.stringify({
+        id: 'muse-resp-1',
+        model: MUSE_PROVIDER_CONFIG.modelId,
+        status: 'completed',
+        output: [{ type: 'message', content: [{ type: 'output_text', text: 'wire-ok' }] }],
+        usage: { input_tokens: 3, output_tokens: 4 },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  }) as unknown as typeof fetch;
+
+  const client = new MuseRuntimeClient({ fetch: fakeFetch, baseUrl: 'https://muse.test.invalid' });
+  const response = await client.generate(
+    toMuseRequest({
+      system: 'sys',
+      userMessage: 'usr',
+      maxTokens: 4096,
+      enableReasoning: true,
+      reasoningBudget: 20_000,
+      responseFormat: 'json',
+    }),
+    { auth: { type: 'account-transport', provider: 'muse', accessToken: 'fake-seat-token' } },
+  );
+
+  assert.equal(wire.length, 1);
+  assert.equal(wire[0]?.url, 'https://muse.test.invalid/v1/responses');
+  const reasoning = wire[0]?.body.reasoning as Record<string, unknown>;
+  assert.deepEqual(reasoning, { effort: 'high' });
+  assert.equal('enabled' in reasoning, false);
+  assert.equal('budgetTokens' in reasoning, false);
+  assert.equal(response.text, 'wire-ok');
+});
+
+test('MuseRuntimeClient refuses effort none from a cv request, before any I/O', async () => {
+  let calls = 0;
+  const fakeFetch = (async () => {
+    calls += 1;
+    throw new Error('the wire must not be reached');
+  }) as unknown as typeof fetch;
+
+  const client = new MuseRuntimeClient({ fetch: fakeFetch, baseUrl: 'https://muse.test.invalid' });
+  const request: GenerateRequest = {
+    ...toMuseRequest({ system: 's', userMessage: 'u', maxTokens: 64, enableReasoning: true }),
+    reasoning: { effort: 'none' },
+  };
+
+  await assert.rejects(
+    client.generate(request, {
+      auth: { type: 'account-transport', provider: 'muse', accessToken: 'fake-seat-token' },
+    }),
+    (error: unknown) => {
+      assert.equal((error as { status?: number }).status, 400);
+      assert.equal((error as { code?: string }).code, 'unsupported_projection');
+      return true;
+    },
+  );
+  assert.equal(calls, 0);
+});
+
 // --- helpers ----------------------------------------------------------------
 
 const MUSE_ACCOUNT = { providerId: 'muse', status: 'active' };
@@ -342,12 +567,14 @@ function createFakePlanner(
   exec: {
     generate?: (request: GenerateRequest) => Promise<GenerateResponse>;
     stream?: (request: GenerateRequest) => Promise<AsyncIterable<StreamEvent>>;
+    completeError?: unknown;
   },
   candidateRefs: readonly string[] = ['candidate:0'],
 ): {
   planner: RoutePlanner;
   seen: {
     requestedModel: string | undefined;
+    prepared: string[];
     requests: GenerateRequest[];
     completed: (RouteAttemptUsage | undefined)[];
     outcomes: RouteFailureClassification[];
@@ -355,10 +582,11 @@ function createFakePlanner(
 } {
   const seen: {
     requestedModel: string | undefined;
+    prepared: string[];
     requests: GenerateRequest[];
     completed: (RouteAttemptUsage | undefined)[];
     outcomes: RouteFailureClassification[];
-  } = { requestedModel: undefined, requests: [], completed: [], outcomes: [] };
+  } = { requestedModel: undefined, prepared: [], requests: [], completed: [], outcomes: [] };
 
   const planner = {
     async plan(
@@ -378,10 +606,11 @@ function createFakePlanner(
     async prepareAttempt(
       _subject: VerifiedRoutingSubject,
       _planRef: string,
-      _candidateRef: string,
+      candidateRef: string,
       _requestId: string,
       attemptIndex: number,
     ): Promise<PreparedRouteAttempt> {
+      seen.prepared.push(candidateRef);
       return {
         attemptRef: `attempt:${attemptIndex}`,
         async generate(request) {
@@ -399,6 +628,7 @@ function createFakePlanner(
         },
         async markCommitted() {},
         async complete(usage) {
+          if (exec.completeError !== undefined) throw exec.completeError;
           seen.completed.push(usage);
         },
         async releaseCancelled() {},
