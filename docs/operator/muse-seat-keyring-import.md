@@ -85,6 +85,26 @@ kubectl -n $NS rollout status deploy/transpose-cv-api --timeout=6m
 (`muse-ember-1.0`). If it does not, read the api log line
 `muse seat unavailable` (it carries only `errorName` / `errorCode`).
 
+## Backup and loss
+
+The PVC uses `block-standard` (reclaim `Retain`): deleting the claim keeps the
+volume. That is not a backup. The keyring holds a live OAuth grant that the api
+refreshes in place, so a copy goes stale; on loss, re-enroll offline (section 1)
+and re-import (section 2).
+
+The api image runs as root (no `USER` in `api/Dockerfile`), so the init
+container and the import Job can create `/keyring/runtime` on a fresh Cinder
+volume (root:root 0755) without `fsGroup`. If the image ever switches to a
+non-root user, add `securityContext: {fsGroup: <gid>, fsGroupChangePolicy:
+OnRootMismatch}` to both pod specs.
+
+## Prerequisite (platform)
+
+The `transpose-cv` ResourceQuota must allow one PVC
+(`persistentvolumeclaims: "1"`, `requests.storage: 1Gi`) before this
+manifest is deployed; otherwise the PVC is refused and the api pod stays
+Pending.
+
 ## Rollback
 
 Remove the three seat variables from `k8s/config.yaml` (muse disappears), or

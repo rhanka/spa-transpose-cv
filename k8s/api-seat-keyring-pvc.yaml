@@ -11,6 +11,10 @@ metadata:
     app.kubernetes.io/name: transpose-cv
     app.kubernetes.io/component: api
 spec:
+  # Cluster convention for hand-made state: Cinder, reclaim Retain,
+  # WaitForFirstConsumer. Retain guards against an accidental PVC delete;
+  # it is not a backup (see docs/operator/muse-seat-keyring-import.md).
+  storageClassName: block-standard
   accessModes:
     - ReadWriteOnce
   resources:
