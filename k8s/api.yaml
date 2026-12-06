@@ -53,6 +53,16 @@ spec:
                 name: transpose-cv-api-config
             - secretRef:
                 name: transpose-cv-api-secrets
+          env:
+            # Muse seat keyring master key, created once by the operator
+            # (docs/operator/muse-seat-keyring-import.md). Optional: without it
+            # muse stays hidden and the API-key providers are unaffected.
+            - name: SENTROPIC_LLM_MESH_KEYRING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: transpose-cv-seat-keyring-key
+                  key: SENTROPIC_LLM_MESH_KEYRING_KEY
+                  optional: true
           volumeMounts:
             - name: tmp
               mountPath: /tmp

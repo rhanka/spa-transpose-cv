@@ -9,8 +9,11 @@ Secret values are never printed, logged or committed.
 
 - Keyring directory in the pod: `/keyring/runtime` (`SENTROPIC_LLM_MESH_KEYRING_DIR`),
   exactly `0700`, files `0600` (normalized by the `seat-keyring-perms` init container).
-- Master key: the `.key` file inside the keyring directory.
-  `SENTROPIC_LLM_MESH_KEYRING_KEY` is left unset.
+- Master key: 32 bytes, 64 hex chars. `llm-mesh-enroll` 0.38.13 requires
+  `--keyring-key-env <NAME>`. On the operator workstation it lives in the repo
+  `.env` (gitignored) as `CV_MUSE_KEYRING_KEY`. In the cluster it is the
+  Secret `transpose-cv-seat-keyring-key`, key `SENTROPIC_LLM_MESH_KEYRING_KEY`,
+  exposed to the api under that name (`optional: true`). Never printed.
 - Routing subject: `LLM_SEAT_OWNER_SCOPE_REF=tenant-cv:transposition`,
   `LLM_SEAT_PRINCIPAL_REF=cv-api` (`k8s/config.yaml`).
 - One writer: the single api replica (`replicas: 1`, `Recreate`, RWO PVC).
@@ -25,15 +28,18 @@ Secret values are never printed, logged or committed.
 `@sentropic/llm-mesh` >= 0.38.11. The owner approves the device login.
 
 ```sh
+# once: generate the master key into .env without printing it
+node -e 'require("fs").appendFileSync(".env","CV_MUSE_KEYRING_KEY="+require("crypto").randomBytes(32).toString("hex")+"\n")'
+export CV_MUSE_KEYRING_KEY="$(grep '^CV_MUSE_KEYRING_KEY=' .env | cut -d= -f2-)"
+E="npx -y -p @sentropic/llm-mesh@0.38.13 llm-mesh-enroll"
 install -d -m 0700 ~/.sentropic/cv-muse-keyring
-llm-mesh-enroll enroll --provider muse-code \
-  --keyring-dir ~/.sentropic/cv-muse-keyring \
-  --owner-scope tenant-cv:transposition \
-  --label "CV Transposition PROD 1"
-llm-mesh-enroll list --keyring-dir ~/.sentropic/cv-muse-keyring
-llm-mesh-enroll probe --provider muse-code \
-  --keyring-dir ~/.sentropic/cv-muse-keyring \
-  --account <account-id> --model muse-ember-1.0 --effort low
+$E enroll --provider muse-code --keyring-dir ~/.sentropic/cv-muse-keyring \
+  --owner-scope tenant-cv:transposition --label "CV Transposition PROD 1" \
+  --keyring-key-env CV_MUSE_KEYRING_KEY
+$E list --keyring-dir ~/.sentropic/cv-muse-keyring --keyring-key-env CV_MUSE_KEYRING_KEY
+$E probe --provider muse-code --keyring-dir ~/.sentropic/cv-muse-keyring \
+  --account <account-id> --model muse-ember-1.0 --effort low \
+  --keyring-key-env CV_MUSE_KEYRING_KEY
 ```
 
 `list` must show exactly one `muse` account, status `active`, owner scope
@@ -50,6 +56,11 @@ LIVE_SHA=$(kubectl -n $NS get deploy/transpose-cv-api \
 
 kubectl -n $NS scale deploy/transpose-cv-api --replicas=0
 kubectl -n $NS wait --for=delete pod -l app.kubernetes.io/component=api --timeout=180s
+
+# Master key Secret, once (value read from .env, never echoed).
+kubectl -n $NS get secret transpose-cv-seat-keyring-key >/dev/null 2>&1 \
+  || kubectl -n $NS create secret generic transpose-cv-seat-keyring-key \
+       --from-literal=SENTROPIC_LLM_MESH_KEYRING_KEY="$CV_MUSE_KEYRING_KEY"
 
 # Ephemeral Secret from the keyring files (never `apply`).
 kubectl -n $NS create secret generic transpose-cv-seat-keyring-import \

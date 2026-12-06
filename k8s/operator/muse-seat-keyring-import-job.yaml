@@ -33,10 +33,10 @@ spec:
               dst=/keyring/runtime
               mkdir -p "$dst"
               chmod 0700 "$dst"
-              # Refuse to mix two master keys: an existing runtime .key must
-              # match the imported one byte for byte.
-              if [ -f "$dst/.key" ] && ! cmp -s "$dst/.key" /import/.key; then
-                echo "abort: runtime .key differs from imported .key" >&2
+              # The master key is NOT in the keyring dir (it comes from the
+              # transpose-cv-seat-keyring-key Secret); refuse a stray .key.
+              if [ -e /import/.key ]; then
+                echo "abort: import must not carry a .key file" >&2
                 exit 3
               fi
               # Secret volumes expose files as symlinks: copy the targets.
