@@ -1,11 +1,12 @@
-import {
-  EncryptedFileKeyring,
-  EnvKeyring,
-  type KeyringAdapter,
-} from '@sentropic/llm-mesh/node';
+import { EnvKeyring, type KeyringAdapter } from '@sentropic/llm-mesh/node';
 import type { ProviderId } from './types.js';
 
-export const PROVIDER_SECRET_KEYS: Record<ProviderId, string> = {
+/**
+ * API-key providers only. `muse` is deliberately absent: it is seat-backed and
+ * its credentials live in the encrypted seat keyring (see `provider-muse.ts`),
+ * never in a `*_API_KEY` env var.
+ */
+export const PROVIDER_SECRET_KEYS: Partial<Record<ProviderId, string>> = {
   anthropic: 'ANTHROPIC_API_KEY',
   openai: 'OPENAI_API_KEY',
   mistral: 'MISTRAL_API_KEY',
@@ -13,9 +14,12 @@ export const PROVIDER_SECRET_KEYS: Record<ProviderId, string> = {
   cohere: 'COHERE_API_KEY',
 };
 
+/**
+ * Keyring used to resolve the direct-token the mesh hands to the API-key
+ * adapters. The secret *is* the provider's own env var, so the keyring only
+ * names it: `EnvKeyring('')` reads the process env with no prefix. Seat
+ * accounts are never read through this keyring.
+ */
 export function createMeshKeyring(): KeyringAdapter {
-  // llm-mesh 0.19 expects a directory containing encrypted records and .key,
-  // despite the LLM_KEYRING_FILE variable name. No OS secret store is needed.
-  const directory = process.env.LLM_KEYRING_FILE;
-  return directory ? new EncryptedFileKeyring(directory) : new EnvKeyring('');
+  return new EnvKeyring('');
 }

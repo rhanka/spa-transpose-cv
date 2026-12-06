@@ -5,10 +5,11 @@
  * performed by the existing local provider (injected as a mesh client via
  * `mesh-client-bridge.ts`).
  *
- * Why: first-increment spike validating that the mesh facade can wrap the
- * current LLM stack without changing public API behavior or removing any
- * provider SDK. Not yet wired into the runtime registry — exposes only the
- * `MeshLlmProvider` class and the pure mapping helpers used by tests.
+ * Why: the mesh is the single routing path for every provider (LLM_MESH
+ * defaults to true) without removing any provider SDK. `MeshLlmProvider`
+ * serves the API-key providers; the seat-backed `muse` provider has its own
+ * mesh path in `provider-muse.ts` because its auth is an account transport,
+ * not a static token.
  *
  * Adoption constraints honored (see docs/superpowers/specs/2026-05-16-
  * sentropic-integration-request.md and Sentropic response 2026-05-18):
@@ -26,10 +27,12 @@ import {
   createProviderRegistry,
   GeminiAdapter,
   MistralAdapter,
+  MuseAdapter,
   OpenAIAdapter,
   type GenerateRequest,
   type GenerateResponse,
   type LlmMesh,
+  type ProviderAdapterClient,
 } from '@sentropic/llm-mesh';
 import type { KeyringAdapter } from '@sentropic/llm-mesh/node';
 import { LocalProviderClient } from './mesh-client-bridge.js';
@@ -50,15 +53,32 @@ type AdapterCtor =
   | typeof OpenAIAdapter
   | typeof MistralAdapter
   | typeof GeminiAdapter
-  | typeof CohereAdapter;
+  | typeof CohereAdapter
+  | typeof MuseAdapter;
 
-const ADAPTER_BY_PROVIDER: Record<ProviderId, AdapterCtor> = {
+/** One mesh adapter per cv provider id, `muse` included. */
+export const ADAPTER_BY_PROVIDER: Record<ProviderId, AdapterCtor> = {
   anthropic: AnthropicAdapter,
   openai: OpenAIAdapter,
   mistral: MistralAdapter,
   gemini: GeminiAdapter,
   cohere: CohereAdapter,
+  muse: MuseAdapter,
 };
+
+/**
+ * Build the mesh adapter for a provider with an explicit wire client. API-key
+ * providers pass `LocalProviderClient` (their own SDK); muse passes
+ * `MuseRuntimeClient` (its seat transport). The mapping above is the single
+ * place that decides which adapter class serves a cv provider id.
+ */
+export function createProviderAdapter(
+  providerId: ProviderId,
+  client: ProviderAdapterClient,
+): InstanceType<AdapterCtor> {
+  const AdapterCtor = ADAPTER_BY_PROVIDER[providerId];
+  return new AdapterCtor({ client });
+}
 
 export function toMeshRequest(
   req: LlmRequest,
@@ -109,15 +129,20 @@ export class MeshLlmProvider implements LlmProvider {
     this.config = local.config;
     this.providerId = local.config.id;
     this.modelId = local.config.modelId;
-    const AdapterCtor = ADAPTER_BY_PROVIDER[this.providerId];
-    const adapter = new AdapterCtor({ client: new LocalProviderClient(local) });
-    const registry = createProviderRegistry([adapter]);
+    const secretKey = PROVIDER_SECRET_KEYS[this.providerId];
+    if (!secretKey) {
+      throw new Error(
+        `Provider ${this.providerId} has no API-key secret: seat-backed providers run on their own mesh path`,
+      );
+    }
+    const registry = createProviderRegistry([
+      createProviderAdapter(this.providerId, new LocalProviderClient(local)),
+    ]);
     // Resolve real credentials for mesh validation. The injected local SDK
     // still uses its own environment-configured key.
     this.mesh = createLlmMesh({
       registry,
       authResolver: async () => {
-        const secretKey = PROVIDER_SECRET_KEYS[this.providerId];
         const token = await keyring.getSecret(secretKey);
         if (!token?.trim()) {
           throw new Error(`Missing keyring secret: ${secretKey}`);

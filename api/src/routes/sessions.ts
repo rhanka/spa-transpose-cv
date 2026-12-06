@@ -13,6 +13,7 @@ import {
   updateStatus,
 } from '../services/session-manager.js';
 import { createEmitter, subscribe } from '../services/event-bus.js';
+import { listAvailableProviders } from '../services/llm/index.js';
 import {
   getTenantConfig,
   resolveTenantSlug,
@@ -133,6 +134,14 @@ sessionRoutes.post('/:id/ready', async (c) => {
     provider: z.string().optional(),
     targetCompany: z.string().trim().max(120).optional(),
   }).safeParse(body);
+  // An unknown or hidden provider (no API key, no active seat) must fail here
+  // with a 400 rather than mid-run: `resolve()` cannot serve it.
+  if (parsed.success && parsed.data.provider) {
+    const available = await listAvailableProviders();
+    if (!available.some((provider) => provider.id === parsed.data.provider)) {
+      return c.json({ error: 'Provider not available' }, 400);
+    }
+  }
   meta.prompt = parsed.success ? parsed.data.prompt : '';
   if (parsed.success && parsed.data.provider) {
     meta.provider = parsed.data.provider;

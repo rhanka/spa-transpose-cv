@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { InMemoryKeyring } from '@sentropic/llm-mesh/node';
-import type {
-  GenerateRequest,
-  GenerateResponse,
-  StreamRequest,
-  StreamEvent,
-} from '@sentropic/llm-mesh';
 import {
+  AnthropicAdapter,
+  createLlmMesh,
+  createProviderRegistry,
+  isGatewayAliasOnlyClaudeModelId,
+  modelProfiles,
+  MuseAdapter,
+  type AnthropicAdapterClient,
+  type GenerateRequest,
+  type GenerateResponse,
+  type StreamRequest,
+  type StreamEvent,
+} from '@sentropic/llm-mesh';
+import { InMemoryKeyring } from '@sentropic/llm-mesh/node';
+import {
+  ADAPTER_BY_PROVIDER,
+  createProviderAdapter,
   MeshLlmProvider,
   toMeshRequest,
   fromMeshResponse,
@@ -23,6 +32,7 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamCallbacks,
+  ProviderId,
 } from './types.js';
 
 const MISTRAL_CONFIG: LlmProviderConfig = {
@@ -392,3 +402,124 @@ test('MeshLlmProvider: missing credentials reject before calling the local provi
   await assert.rejects(mesh.generateStream(request, {}), /Missing keyring secret: MISTRAL_API_KEY/);
   assert.equal(local.lastRequest, null);
 });
+
+test('MeshLlmProvider: refuses a seat-backed provider (no API-key secret mapped)', () => {
+  const local = new StubLocalProvider({
+    id: 'muse',
+    modelId: 'muse-ember-1.0',
+    label: 'Muse Ember 1.0',
+    costPer1MInput: 0,
+    costPer1MOutput: 0,
+    co2ePer1kOutput: 0,
+  });
+  assert.throws(
+    () => new MeshLlmProvider(local, new InMemoryKeyring()),
+    /Provider muse has no API-key secret/,
+  );
+});
+
+// --- adapter mapping (every provider id has a mesh adapter) ------------------
+
+test('ADAPTER_BY_PROVIDER: covers every provider id and maps muse to MuseAdapter', () => {
+  const ids: ProviderId[] = ['anthropic', 'openai', 'mistral', 'gemini', 'cohere', 'muse'];
+  assert.deepEqual(Object.keys(ADAPTER_BY_PROVIDER).sort(), [...ids].sort());
+  assert.equal(ADAPTER_BY_PROVIDER.muse, MuseAdapter);
+  assert.equal(ADAPTER_BY_PROVIDER.anthropic, AnthropicAdapter);
+
+  const client = {
+    async generate(): Promise<GenerateResponse> {
+      throw new Error('not used');
+    },
+    async stream() {
+      throw new Error('not used');
+    },
+  };
+  assert.ok(createProviderAdapter('muse', client) instanceof MuseAdapter);
+  assert.ok(createProviderAdapter('anthropic', client) instanceof AnthropicAdapter);
+});
+
+// --- Claude gateway-alias trap (0.38.10+) -----------------------------------
+
+test('anthropic: the direct createLlmMesh path reaches AnthropicAdapter with the exact model id', async () => {
+  // llm-mesh 0.38.10+ keeps the bare claude-5.5 ids in
+  // GATEWAY_ALIAS_ONLY_CLAUDE_MODEL_IDS: route-planner lookups resolve them to
+  // Muse / Codex / Cloud Code. cv never plans a route for API-key providers, it
+  // calls createLlmMesh with an explicit providerId, and that path
+  // (src/mesh.ts selectModel) only looks the profile up in the catalog — so the
+  // Anthropic adapter is the one invoked and ANTHROPIC_API_KEY is what reaches
+  // Anthropic.
+  assert.equal(isGatewayAliasOnlyClaudeModelId('claude-sonnet-5-5'), true);
+  assert.ok(
+    modelProfiles.some(
+      (profile) => profile.providerId === 'anthropic' && profile.modelId === 'claude-sonnet-5-5',
+    ),
+    'the catalog must still carry the anthropic claude-sonnet-5-5 profile',
+  );
+
+  const seen: GenerateRequest[] = [];
+  const client: AnthropicAdapterClient = {
+    async generate(request): Promise<GenerateResponse> {
+      seen.push(request);
+      return {
+        id: 'anthropic-1',
+        providerId: 'anthropic',
+        modelId: request.modelId ?? 'claude-sonnet-5-5',
+        message: { role: 'assistant', content: 'from-anthropic-adapter' },
+        text: 'from-anthropic-adapter',
+        toolCalls: [],
+        finishReason: 'stop',
+        usage: { inputTokens: 3, outputTokens: 4 },
+      };
+    },
+    async stream() {
+      throw new Error('not used');
+    },
+  };
+  const mesh = createLlmMesh({
+    registry: createProviderRegistry([new AnthropicAdapter({ client })]),
+    authResolver: () => ({
+      material: { type: 'direct-token', token: 'anthropic-key' },
+      descriptor: { sourceType: 'direct-token' },
+    }),
+  });
+  const response = await mesh.generate({
+    providerId: 'anthropic',
+    modelId: 'claude-sonnet-5-5',
+    messages: [{ role: 'user', content: 'hi' }],
+    maxOutputTokens: 64,
+  });
+
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0]?.providerId, 'anthropic');
+  assert.equal(seen[0]?.modelId, 'claude-sonnet-5-5');
+  assert.equal(response.providerId, 'anthropic');
+  assert.equal(response.text, 'from-anthropic-adapter');
+});
+
+test('anthropic: MeshLlmProvider serves the API-key path for the anthropic provider', async () => {
+  // The exact-model-id guarantee is covered above at the createLlmMesh level;
+  // here we check the wrapper stack (MeshLlmProvider → AnthropicAdapter →
+  // LocalProviderClient → local SDK provider) still round-trips.
+  const config: LlmProviderConfig = {
+    id: 'anthropic',
+    modelId: 'claude-sonnet-5-5',
+    label: 'Claude Sonnet 5.5',
+    costPer1MInput: 3,
+    costPer1MOutput: 15,
+    co2ePer1kOutput: 8.75,
+  };
+  assert.ok(
+    modelProfiles.some(
+      (profile) => profile.providerId === config.id && profile.modelId === config.modelId,
+    ),
+  );
+  const local = new StubLocalProvider(config);
+  const keyring = new InMemoryKeyring();
+  await keyring.setSecret('ANTHROPIC_API_KEY', 'test-key');
+  const mesh = new MeshLlmProvider(local, keyring);
+  const out = await mesh.generate({ system: 's', userMessage: 'u', maxTokens: 64 });
+  assert.equal(out.text, 'stub-text');
+  assert.equal(local.lastRequest?.system, 's');
+  assert.equal(local.lastRequest?.userMessage, 'u');
+});
+

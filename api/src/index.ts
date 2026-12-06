@@ -7,8 +7,8 @@ import { validateProviderConfig } from './services/llm/index.js';
 
 const port = env.API_PORT;
 
-// Validate LLM provider config at startup
-validateProviderConfig();
+// Validate LLM provider config at startup (async: the muse seat check reads the keyring)
+await validateProviderConfig();
 
 // Start session purge sweep
 startPurgeSweep();
