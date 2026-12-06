@@ -31,10 +31,10 @@
           <li>L’analyse des CV est effectuée par le <strong>modèle d’IA que vous sélectionnez</strong>. Les lieux de traitement des données varient selon le fournisseur :
             <ul class="list-disc pl-5 mt-1 space-y-0.5">
               <li><strong>Mistral Small 4</strong> (Mistral AI) &mdash; EU (France)</li>
-              <li><strong>GPT-5.6 Luna</strong> (OpenAI) &mdash; US</li>
-              <li><strong>Claude Sonnet 5</strong> (Anthropic) &mdash; US</li>
+              <li><strong>GPT-6 Luna</strong> (OpenAI) &mdash; US</li>
+              <li><strong>Claude Sonnet 5.5</strong> (Anthropic) &mdash; US</li>
               <li><strong>Command A Reasoning</strong> (Cohere, Canada) &mdash; US</li>
-              <li><strong>Gemini 3.8 Flash</strong> (Google) &mdash; US</li>
+              <li><strong>Gemini 4 Hydrogen</strong> (Google) &mdash; US</li>
             </ul>
           </li>
           <li>Quel que soit le fournisseur, les fichiers sont <strong>chiffrés avant leur transmission</strong> et vos données ne sont <strong>pas utilisées à des fins d’entraînement</strong> dans le cadre de l’utilisation de ces API.</li>
