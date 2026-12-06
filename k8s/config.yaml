@@ -11,6 +11,10 @@ data:
   API_PORT: "8686"
   LLM_PROVIDER: "mistral"
   LLM_MESH: "true"
+  # muse seat (hidden until an active seat for this owner scope is imported)
+  SENTROPIC_LLM_MESH_KEYRING_DIR: "/keyring/runtime"
+  LLM_SEAT_OWNER_SCOPE_REF: "tenant-cv:transposition"
+  LLM_SEAT_PRINCIPAL_REF: "cv-api"
   CORS_ALLOWED_ORIGINS: "https://transpose-cv.sent-tech.ca,https://cv.sent-tech.ca"
   SESSION_MAX_AGE_HOURS: "48"
   MAX_CONCURRENT_AGENTS: "5"

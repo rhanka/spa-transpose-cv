@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: transpose-cv
 resources:
   - config.yaml
+  - api-seat-keyring-pvc.yaml
   - api.yaml
   - ui.yaml
   - ingress.yaml
