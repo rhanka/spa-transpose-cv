@@ -5,6 +5,7 @@ import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type {
   GenerateResponse,
+  StreamEvent,
   RoutePlan,
   RoutePlanner,
   VerifiedRoutingSubject,
@@ -107,16 +108,32 @@ test('MuseDailyCap: a counter from a previous day starts the new day at 0', asyn
   assert.equal(await today.tryConsume(), true);
 });
 
-test('MuseDailyCap: a corrupt or invalid counter file fails closed', async () => {
+test('MuseDailyCap: a corrupt or invalid counter file fails closed for that day only', async () => {
   for (const content of ['{not json', JSON.stringify({ day: '2026-12-07', count: -4 }), '[]']) {
     const usageDir = await freshDir();
     const writer = new MuseDailyCap({ cap: 5, usageDir });
     await writer.tryConsume(); // creates the directory
     await writeFile(join(usageDir, MUSE_USAGE_FILE), content, { mode: 0o600 });
-    const cap = new MuseDailyCap({ cap: 5, usageDir, now: clock('2026-12-07T10:00:00Z').now });
+    const time = clock('2026-12-07T10:00:00Z');
+    const cap = new MuseDailyCap({ cap: 5, usageDir, now: time.now });
     assert.equal(await cap.isExhausted(), true, content);
     assert.equal(await cap.tryConsume(), false, content);
+    // The next UTC day starts clean, without an operator touching the file,
+    // including for a fresh instance (api restart).
+    time.set('2026-12-08T00:00:01Z');
+    assert.equal(await cap.isExhausted(), false, content);
+    const restarted = new MuseDailyCap({ cap: 5, usageDir, now: time.now });
+    assert.equal(await restarted.tryConsume(), true, content);
   }
+});
+
+test('MuseDailyCap: a counter write failure caps the day instead of throwing', async () => {
+  const base = await freshDir();
+  await writeFile(base, 'not a directory'); // mkdir under a file fails (ENOTDIR)
+  const time = clock('2026-12-07T10:00:00Z');
+  const cap = new MuseDailyCap({ cap: 5, usageDir: join(base, 'usage'), now: time.now });
+  assert.equal(await cap.tryConsume(), false);
+  assert.equal(await cap.isExhausted(), true);
 });
 
 // --- enforcement in the muse provider ---------------------------------------
@@ -140,6 +157,10 @@ function response(text: string): GenerateResponse {
 function runtimeWith(
   generate: () => Promise<GenerateResponse>,
   candidateRefs: readonly string[] = ['candidate:0'],
+  options: {
+    prepareError?: unknown;
+    stream?: () => Promise<AsyncIterable<StreamEvent>>;
+  } = {},
 ): { runtime: MuseSeatRuntime; dispatched: () => number } {
   let dispatched = 0;
   const planner = {
@@ -151,10 +172,16 @@ function runtimeWith(
       } as unknown as RoutePlan;
     },
     async prepareAttempt() {
+      if (options.prepareError !== undefined) throw options.prepareError;
       return {
         async generate() {
           dispatched += 1;
           return generate();
+        },
+        async stream() {
+          dispatched += 1;
+          if (!options.stream) throw new Error('no stream configured');
+          return options.stream();
         },
         async complete() {},
         async recordOutcome() {},
@@ -231,4 +258,66 @@ test('isMuseSeatAvailable: a spent cap hides muse even with an active seat', asy
     }),
     false,
   );
+});
+
+test('MuseSeatProvider: a failed preparation is not a dispatch and is not counted', async () => {
+  const cap = new MuseDailyCap({ cap: 5 });
+  const { runtime, dispatched } = runtimeWith(async () => response('ok'), ['candidate:0'], {
+    prepareError: new Error('affinity revision conflict'),
+  });
+  await assert.rejects(new MuseSeatProvider(runtime, cap).generate(REQUEST), /affinity/);
+  assert.equal(dispatched(), 0);
+  assert.equal(await cap.used(), 0);
+});
+
+// --- stream path --------------------------------------------------------------
+
+async function* streamOf(events: readonly StreamEvent[]): AsyncIterable<StreamEvent> {
+  for (const event of events) yield event;
+}
+
+const STREAM_OK = (): Promise<AsyncIterable<StreamEvent>> =>
+  Promise.resolve(
+    streamOf([
+      { type: 'content_delta', data: { delta: 'hello' } },
+      { type: 'done', data: { finishReason: 'stop', usage: { inputTokens: 1, outputTokens: 1 } } },
+    ] as unknown as StreamEvent[]),
+  );
+
+const NO_CALLBACKS = { onContent: () => {}, onThinking: () => {} };
+
+test('MuseSeatProvider stream: refused before any dispatch once the cap is reached', async () => {
+  const cap = new MuseDailyCap({ cap: 1 });
+  const { runtime, dispatched } = runtimeWith(async () => response('unused'), ['candidate:0'], {
+    stream: STREAM_OK,
+  });
+  const provider = new MuseSeatProvider(runtime, cap);
+  await provider.generateStream(REQUEST, NO_CALLBACKS);
+  await assert.rejects(provider.generateStream(REQUEST, NO_CALLBACKS), MuseDailyCapReachedError);
+  assert.equal(dispatched(), 1);
+});
+
+test('MuseSeatProvider stream: a failed stream still counts', async () => {
+  const cap = new MuseDailyCap({ cap: 5 });
+  const { runtime } = runtimeWith(async () => response('unused'), ['candidate:0'], {
+    stream: async () => {
+      throw Object.assign(new Error('rejected'), { status: 400 });
+    },
+  });
+  await assert.rejects(new MuseSeatProvider(runtime, cap).generateStream(REQUEST, NO_CALLBACKS), /rejected/);
+  assert.equal(await cap.used(), 1);
+});
+
+test('MuseSeatProvider stream: a retry is refused when the cap is spent mid-run', async () => {
+  const cap = new MuseDailyCap({ cap: 1 });
+  const { runtime, dispatched } = runtimeWith(async () => response('unused'), ['candidate:0', 'candidate:1'], {
+    stream: async () => {
+      throw Object.assign(new Error('upstream unavailable'), { status: 503 });
+    },
+  });
+  await assert.rejects(
+    new MuseSeatProvider(runtime, cap).generateStream(REQUEST, NO_CALLBACKS),
+    MuseDailyCapReachedError,
+  );
+  assert.equal(dispatched(), 1);
 });

@@ -14,7 +14,9 @@ import { logger } from '../../config/logger.js';
  * With a usage directory the counter is persisted (atomic temp file + rename,
  * 0600 file in a 0700 directory) so an api restart does not reset the day. An
  * unreadable or corrupt counter file fails closed: the day is treated as
- * already at the cap. The api runs a single replica, so an in-process
+ * already at the cap; the capped count is written back (best effort) so the
+ * next UTC day starts clean. A failed counter write also caps the day, so muse
+ * is hidden rather than advertised and failing. The api runs a single replica, so an in-process
  * serialized chain is enough to avoid lost increments.
  */
 
@@ -63,6 +65,8 @@ export class MuseDailyCap {
   private memory: DayCount | undefined;
   private chain: Promise<unknown> = Promise.resolve();
   private loggedCapDay: string | undefined;
+  /** UTC day blocked after a counter write failure (in memory). */
+  private blockedDay: string | undefined;
 
   constructor(options: MuseDailyCapOptions) {
     if (!Number.isInteger(options.cap) || options.cap < 0) {
@@ -98,7 +102,13 @@ export class MuseDailyCap {
       const day = utcDay(this.now());
       const current = await this.read(day);
       if (current.count >= this.cap) return false;
-      await this.write({ day, count: current.count + 1 });
+      try {
+        await this.write({ day, count: current.count + 1 });
+      } catch (error) {
+        this.blockedDay = day;
+        this.logFailure(error, 'muse usage counter not writable; muse is capped for the day');
+        return false;
+      }
       return true;
     });
   }
@@ -110,6 +120,7 @@ export class MuseDailyCap {
   }
 
   private async read(day: string): Promise<DayCount> {
+    if (this.blockedDay === day) return { day, count: this.cap };
     if (!this.usageDir) {
       return this.memory?.day === day ? this.memory : { day, count: 0 };
     }
@@ -118,7 +129,7 @@ export class MuseDailyCap {
       raw = await readFile(join(this.usageDir, MUSE_USAGE_FILE), 'utf8');
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { day, count: 0 };
-      return this.failClosed(day, error);
+      return this.failClosed(day, error, false);
     }
     let parsed: unknown;
     try {
@@ -130,13 +141,30 @@ export class MuseDailyCap {
     return parsed.day === day ? parsed : { day, count: 0 };
   }
 
-  private failClosed(day: string, error: unknown): DayCount {
+  /**
+   * Cap the current day. A corrupt file is replaced by a valid capped count for
+   * today (best effort), so the next UTC day reads as a previous day and starts
+   * at 0 instead of staying blocked until an operator intervenes.
+   */
+  private async failClosed(day: string, error: unknown, rewrite = true): Promise<DayCount> {
+    this.logFailure(error, 'muse usage counter unreadable; muse is capped for the day');
+    const capped = { day, count: this.cap };
+    if (rewrite) {
+      try {
+        await this.write(capped);
+      } catch (writeError) {
+        this.blockedDay = day;
+        this.logFailure(writeError, 'muse usage counter not writable; muse is capped for the day');
+      }
+    } else {
+      this.blockedDay = day;
+    }
+    return capped;
+  }
+
+  private logFailure(error: unknown, message: string): void {
     const record = error && typeof error === 'object' ? (error as Record<string, unknown>) : {};
-    logger.warn(
-      { provider: 'muse', errorName: record.name, errorCode: record.code },
-      'muse usage counter unreadable; muse is capped for the day',
-    );
-    return { day, count: this.cap };
+    logger.warn({ provider: 'muse', errorName: record.name, errorCode: record.code }, message);
   }
 
   private async write(value: DayCount): Promise<void> {

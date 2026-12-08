@@ -398,9 +398,6 @@ export class MuseSeatProvider implements LlmProvider {
     const { planner, subject } = this.runtime;
     const plan = await planner.plan(subject, { requestedModel: modelId });
     for (const [index, candidateRef] of plan.candidateRefs.entries()) {
-      // Every upstream dispatch spends the shared seat quota, retries
-      // included: count it before it is sent, refuse once the day is spent.
-      if (!(await this.cap.tryConsume())) throw new MuseDailyCapReachedError(this.cap.cap);
       const attempt = await planner.prepareAttempt(
         subject,
         plan.planRef,
@@ -408,6 +405,11 @@ export class MuseSeatProvider implements LlmProvider {
         randomUUID(),
         index,
       );
+      // Every upstream dispatch spends the shared seat quota, retries
+      // included: count it right before it is sent (a failed preparation is
+      // not a dispatch), refuse once the day is spent. Outside the attempt
+      // try/catch so a cap refusal is never scored as an attempt outcome.
+      if (!(await this.cap.tryConsume())) throw new MuseDailyCapReachedError(this.cap.cap);
       let delivered = false;
       let completionStarted = false;
       try {
