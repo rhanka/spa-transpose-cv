@@ -18,3 +18,10 @@ test('openAiInput: json mode already mentioning JSON is left unchanged', () => {
 test('openAiInput: text mode is left unchanged', () => {
   assert.equal(openAiInput({ userMessage: 'Hello', responseFormat: undefined }), 'Hello');
 });
+
+test('openAiInput: a substring such as JSONB does not count as the word json', () => {
+  assert.match(
+    openAiInput({ userMessage: 'Skills: PostgreSQL JSONB', responseFormat: 'json' }),
+    /Respond with a single valid JSON object\.$/,
+  );
+});

@@ -8,7 +8,7 @@ import type { LlmProvider, LlmProviderConfig, LlmRequest, LlmResponse, LlmStream
  * count. Append a short JSON directive to the user input when it lacks one.
  */
 export function openAiInput(req: Pick<LlmRequest, 'userMessage' | 'responseFormat'>): string {
-  if (req.responseFormat !== 'json' || /json/i.test(req.userMessage)) return req.userMessage;
+  if (req.responseFormat !== 'json' || /\bjson\b/i.test(req.userMessage)) return req.userMessage;
   return `${req.userMessage}\n\nRespond with a single valid JSON object.`;
 }
 
