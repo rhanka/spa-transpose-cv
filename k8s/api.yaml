@@ -20,6 +20,27 @@ spec:
         app.kubernetes.io/name: transpose-cv
         app.kubernetes.io/component: api
     spec:
+      initContainers:
+        # llm-mesh refuses a keyring dir that is not exactly 0700 with 0600
+        # files (KeyringInsecurePermissionsError). Normalize before the api
+        # starts; the api is the only writer (single replica, Recreate).
+        - name: seat-keyring-perms
+          image: ghcr.io/rhanka/transpose-cv-api:REPLACE_WITH_GIT_SHA
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - mkdir -p /keyring/runtime && chmod 0700 /keyring/runtime && find /keyring/runtime -type f -exec chmod 0600 {} +
+          volumeMounts:
+            - name: seat-keyring
+              mountPath: /keyring
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       containers:
         - name: api
           image: ghcr.io/rhanka/transpose-cv-api:REPLACE_WITH_GIT_SHA
@@ -32,11 +53,23 @@ spec:
                 name: transpose-cv-api-config
             - secretRef:
                 name: transpose-cv-api-secrets
+          env:
+            # Muse seat keyring master key, created once by the operator
+            # (docs/operator/muse-seat-keyring-import.md). Optional: without it
+            # muse stays hidden and the API-key providers are unaffected.
+            - name: SENTROPIC_LLM_MESH_KEYRING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: transpose-cv-seat-keyring-key
+                  key: SENTROPIC_LLM_MESH_KEYRING_KEY
+                  optional: true
           volumeMounts:
             - name: tmp
               mountPath: /tmp
             - name: var-tmp
               mountPath: /var/tmp
+            - name: seat-keyring
+              mountPath: /keyring
           readinessProbe:
             httpGet:
               path: /api/health
@@ -78,6 +111,9 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 256Mi
+        - name: seat-keyring
+          persistentVolumeClaim:
+            claimName: transpose-cv-seat-keyring
 ---
 apiVersion: v1
 kind: Service

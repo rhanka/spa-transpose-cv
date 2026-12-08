@@ -30,7 +30,7 @@ The `poc-k8s` lane owns:
   - `/api` -> `transpose-cv-api:8686`
   - `/` -> `transpose-cv-ui:5173`
 - No DB.
-- No PVC. Runtime tenant/config/template storage is OVH Object Storage (BHS, S3-compatible) via `TENANT_STORAGE_BACKEND=s3`.
+- One PVC: `transpose-cv-seat-keyring` (1 GiB, RWO), mounted only by the single api replica at `/keyring`, holding the encrypted llm-mesh seat keyring for the muse provider (see `docs/operator/muse-seat-keyring-import.md`). Runtime tenant/config/template storage is OVH Object Storage (BHS, S3-compatible) via `TENANT_STORAGE_BACKEND=s3`.
 - API uses in-memory `emptyDir` mounts for native tool scratch space:
   - `/tmp`: 1 GiB
   - `/var/tmp`: 256 MiB

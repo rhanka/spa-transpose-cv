@@ -1,0 +1,22 @@
+# Seat keyring for the muse provider (llm-mesh EncryptedFileKeyring).
+# ReadWriteOnce + a single api replica (strategy Recreate) is the only writer:
+# the llm-mesh custodian refreshes the muse OAuth grant in place, so the volume
+# must stay writable and must never be mounted by two pods at once.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: transpose-cv-seat-keyring
+  namespace: transpose-cv
+  labels:
+    app.kubernetes.io/name: transpose-cv
+    app.kubernetes.io/component: api
+spec:
+  # Cluster convention for hand-made state: Cinder, reclaim Retain,
+  # WaitForFirstConsumer. Retain guards against an accidental PVC delete;
+  # it is not a backup (see docs/operator/muse-seat-keyring-import.md).
+  storageClassName: block-standard
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

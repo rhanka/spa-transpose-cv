@@ -1,0 +1,70 @@
+# Operator-only manifest: NOT in kustomization.yaml, never applied by CI.
+# Copies an offline-enrolled muse seat keyring (ephemeral Secret) into the
+# transpose-cv-seat-keyring PVC. Use with `kubectl create -f` (never `apply`:
+# no last-applied-configuration). The api must be scaled to 0 first (RWO).
+# Procedure: docs/operator/muse-seat-keyring-import.md
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: transpose-cv-seat-keyring-import
+  namespace: transpose-cv
+  labels:
+    app.kubernetes.io/name: transpose-cv
+    app.kubernetes.io/component: seat-keyring-import
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: transpose-cv
+        app.kubernetes.io/component: seat-keyring-import
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: import
+          image: ghcr.io/rhanka/transpose-cv-api:REPLACE_WITH_LIVE_API_SHA
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -ec
+            - |
+              dst=/keyring/runtime
+              mkdir -p "$dst"
+              chmod 0700 "$dst"
+              # The master key is NOT in the keyring dir (it comes from the
+              # transpose-cv-seat-keyring-key Secret); refuse a stray .key.
+              if [ -e /import/.key ]; then
+                echo "abort: import must not carry a .key file" >&2
+                exit 3
+              fi
+              # Secret volumes expose files as symlinks: copy the targets.
+              for f in /import/* /import/.[!.]*; do
+                [ -e "$f" ] || continue
+                case "$(basename "$f")" in ..data|..*) continue ;; esac
+                cp -L "$f" "$dst/$(basename "$f")"
+              done
+              find "$dst" -type f -exec chmod 0600 {} +
+              echo "imported $(find "$dst" -type f | wc -l) files"
+          volumeMounts:
+            - name: seat-keyring
+              mountPath: /keyring
+            - name: import
+              mountPath: /import
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: seat-keyring
+          persistentVolumeClaim:
+            claimName: transpose-cv-seat-keyring
+        - name: import
+          secret:
+            secretName: transpose-cv-seat-keyring-import
+            defaultMode: 0400
