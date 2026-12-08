@@ -2,6 +2,16 @@ import OpenAI from 'openai';
 import { env } from '../../config/env.js';
 import type { LlmProvider, LlmProviderConfig, LlmRequest, LlmResponse, LlmStreamCallbacks } from './types.js';
 
+/**
+ * The Responses API refuses `text.format: json_object` unless the word "json"
+ * appears in the input messages; `instructions` (the system prompt) does not
+ * count. Append a short JSON directive to the user input when it lacks one.
+ */
+export function openAiInput(req: Pick<LlmRequest, 'userMessage' | 'responseFormat'>): string {
+  if (req.responseFormat !== 'json' || /json/i.test(req.userMessage)) return req.userMessage;
+  return `${req.userMessage}\n\nRespond with a single valid JSON object.`;
+}
+
 export class OpenAIProvider implements LlmProvider {
   readonly config: LlmProviderConfig = {
     id: 'openai',
@@ -24,7 +34,7 @@ export class OpenAIProvider implements LlmProvider {
       model: this.config.modelId,
       max_output_tokens: req.maxTokens,
       instructions: req.system,
-      input: req.userMessage,
+      input: openAiInput(req),
     };
     if (req.enableReasoning) {
       params.reasoning = { effort: 'medium', summary: 'detailed' };
@@ -73,7 +83,7 @@ export class OpenAIProvider implements LlmProvider {
       model: this.config.modelId,
       max_output_tokens: req.maxTokens,
       instructions: req.system,
-      input: req.userMessage,
+      input: openAiInput(req),
       stream: true,
     };
     if (req.enableReasoning) {
