@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -127,11 +127,21 @@ test('MuseDailyCap: a corrupt or invalid counter file fails closed for that day 
   }
 });
 
+/**
+ * Read succeeds (no counter file yet: ENOENT, count 0) but the atomic write
+ * fails: a directory squats the temp file path, so writeFile hits EISDIR.
+ * This exercises the write branch of tryConsume, not the read branch.
+ */
+async function unwritableUsageDir(): Promise<string> {
+  const usageDir = await freshDir();
+  await mkdir(join(usageDir, `${MUSE_USAGE_FILE}.${process.pid}.tmp`), { recursive: true });
+  return usageDir;
+}
+
 test('MuseDailyCap: a counter write failure caps the day instead of throwing', async () => {
-  const base = await freshDir();
-  await writeFile(base, 'not a directory'); // mkdir under a file fails (ENOTDIR)
-  const time = clock('2026-12-07T10:00:00Z');
-  const cap = new MuseDailyCap({ cap: 5, usageDir: join(base, 'usage'), now: time.now });
+  const usageDir = await unwritableUsageDir();
+  const cap = new MuseDailyCap({ cap: 5, usageDir, now: clock('2026-12-07T10:00:00Z').now });
+  assert.equal(await cap.isExhausted(), false); // the read path is healthy
   assert.equal(await cap.tryConsume(), false);
   assert.equal(await cap.isExhausted(), true);
 });
@@ -320,4 +330,12 @@ test('MuseSeatProvider stream: a retry is refused when the cap is spent mid-run'
     MuseDailyCapReachedError,
   );
   assert.equal(dispatched(), 1);
+});
+
+test('MuseSeatProvider: a counter write failure refuses the call with no dispatch', async () => {
+  const usageDir = await unwritableUsageDir();
+  const cap = new MuseDailyCap({ cap: 5, usageDir });
+  const { runtime, dispatched } = runtimeWith(async () => response('ok'));
+  await assert.rejects(new MuseSeatProvider(runtime, cap).generate(REQUEST), MuseDailyCapReachedError);
+  assert.equal(dispatched(), 0);
 });

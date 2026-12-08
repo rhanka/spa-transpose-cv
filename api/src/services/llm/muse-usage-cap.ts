@@ -13,10 +13,15 @@ import { logger } from '../../config/logger.js';
  *
  * With a usage directory the counter is persisted (atomic temp file + rename,
  * 0600 file in a 0700 directory) so an api restart does not reset the day. An
- * unreadable or corrupt counter file fails closed: the day is treated as
- * already at the cap; the capped count is written back (best effort) so the
- * next UTC day starts clean. A failed counter write also caps the day, so muse
- * is hidden rather than advertised and failing. The api runs a single replica, so an in-process
+ * unreadable or corrupt counter fails closed (treated as already at the cap):
+ * - corrupt contents are rewritten as a capped count for today (best effort),
+ *   so the next UTC day starts at 0;
+ * - an unreadable counter (permissions, not a file) stays capped for as long
+ *   as it stays unreadable: there is no safe count to resume from;
+ * - a failed counter write caps the rest of the day in this process. After a
+ *   restart on the same day with the location still unwritable, muse can be
+ *   listed again, but its first call is refused before any upstream request
+ *   and muse is hidden again. The api runs a single replica, so an in-process
  * serialized chain is enough to avoid lost increments.
  */
 
