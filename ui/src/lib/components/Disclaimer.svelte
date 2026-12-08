@@ -35,6 +35,7 @@
               <li><strong>Claude Sonnet 5.5</strong> (Anthropic) &mdash; US</li>
               <li><strong>Command A Reasoning</strong> (Cohere, Canada) &mdash; US</li>
               <li><strong>Gemini 4 Hydrogen</strong> (Google) &mdash; US</li>
+              <li><strong>Muse Ember 1.0</strong> (Meta) &mdash; US</li>
             </ul>
           </li>
           <li>Quel que soit le fournisseur, les fichiers sont <strong>chiffrés avant leur transmission</strong> et vos données ne sont <strong>pas utilisées à des fins d’entraînement</strong> dans le cadre de l’utilisation de ces API.</li>
