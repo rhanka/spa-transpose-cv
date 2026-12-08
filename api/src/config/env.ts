@@ -40,6 +40,12 @@ export const envSchema = z.object({
   LLM_SEAT_OWNER_SCOPE_REF: z.string().optional(),
   /** Seat routing subject: the principal acting for that owner scope. */
   LLM_SEAT_PRINCIPAL_REF: z.string().optional(),
+  /** Muse calls allowed per UTC day (each upstream dispatch, retries
+   * included). 0 hides muse. The seat shares its quota with other consumers. */
+  LLM_MUSE_DAILY_CALL_CAP: z.coerce.number().int().min(0).default(40),
+  /** Directory persisting the daily muse counter across restarts (0700, file
+   * 0600). Unset: in-memory counter, reset on restart. Never the keyring dir. */
+  LLM_MUSE_USAGE_DIR: z.string().optional(),
   CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
   SESSION_MAX_AGE_HOURS: z.coerce.number().default(48),
   MAX_CONCURRENT_AGENTS: z.coerce.number().default(10),

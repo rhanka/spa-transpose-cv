@@ -51,6 +51,7 @@ import {
 import { EncryptedFileKeyring, resolveKeyringMasterKey } from '@sentropic/llm-mesh/node';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
+import { getMuseDailyCap, MuseDailyCapReachedError, type MuseDailyCap } from './muse-usage-cap.js';
 import { createProviderAdapter, fromMeshResponse } from './mesh-adapter.js';
 import type {
   LlmProvider,
@@ -253,6 +254,8 @@ export interface MuseAvailabilityOptions {
   readonly runtime?: MuseSeatRuntime;
   /** Defaults to `env.LLM_MESH`: muse has no direct SDK path. */
   readonly meshEnabled?: boolean;
+  /** Daily call cap; defaults to the process-wide one. */
+  readonly cap?: MuseDailyCap;
 }
 
 /**
@@ -269,6 +272,8 @@ export async function isMuseSeatAvailable(
   const config = options.config !== undefined ? options.config : readMuseSeatConfig();
   if (!config) return false;
   try {
+    // Cheapest check first: a spent daily cap hides muse without a keyring read.
+    if (await (options.cap ?? getMuseDailyCap()).isExhausted()) return false;
     const runtime = options.runtime ?? getMuseSeatRuntime(createMuseSeatRuntime, config);
     const accounts = await runtime.facade.listAccounts({
       ownerScope: runtime.subject.ownerScopeRef,
@@ -356,7 +361,10 @@ interface AttemptResult<R> {
 export class MuseSeatProvider implements LlmProvider {
   readonly config: LlmProviderConfig = MUSE_PROVIDER_CONFIG;
 
-  constructor(private readonly runtime: MuseSeatRuntime = getMuseSeatRuntime()) {}
+  constructor(
+    private readonly runtime: MuseSeatRuntime = getMuseSeatRuntime(),
+    private readonly cap: MuseDailyCap = getMuseDailyCap(),
+  ) {}
 
   async generate(req: LlmRequest): Promise<LlmResponse> {
     return this.runAttempt(this.config.modelId, async (attempt) => {
@@ -397,6 +405,11 @@ export class MuseSeatProvider implements LlmProvider {
         randomUUID(),
         index,
       );
+      // Every upstream dispatch spends the shared seat quota, retries
+      // included: count it right before it is sent (a failed preparation is
+      // not a dispatch), refuse once the day is spent. Outside the attempt
+      // try/catch so a cap refusal is never scored as an attempt outcome.
+      if (!(await this.cap.tryConsume())) throw new MuseDailyCapReachedError(this.cap.cap);
       let delivered = false;
       let completionStarted = false;
       try {
