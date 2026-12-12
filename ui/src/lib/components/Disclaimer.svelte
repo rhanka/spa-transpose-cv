@@ -33,7 +33,7 @@
               <li><strong>Mistral Small 4</strong> (Mistral AI) &mdash; Union européenne ; pas d’entraînement</li>
               <li><strong>GPT-6 Luna</strong> (OpenAI) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Claude Sonnet 5.5</strong> (Anthropic) &mdash; sans région garantie ; pas d’entraînement</li>
-              <li><strong>Command A Reasoning</strong> (Cohere) &mdash; Canada, États-Unis ou Royaume-Uni ; pas d’entraînement</li>
+              <li><strong>Command A Reasoning</strong> (Cohere) &mdash; Canada, États-Unis ou Royaume-Uni ; <strong>vos données peuvent servir à la recherche et à l’entraînement de Cohere</strong></li>
               <li><strong>Gemini 4 Hydrogen</strong> (Google) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Muse Ember 1.0</strong> (Meta) &mdash; lieu non publié ; <strong>vos données peuvent servir à entraîner les modèles de Meta</strong></li>
             </ul>
