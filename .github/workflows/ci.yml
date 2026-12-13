@@ -19,6 +19,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # ── Private names guard ──────────────────────────────────────────
+  # The pattern lives in a repository secret; the script prints masked
+  # paths only. Fork PRs have no secrets, so the check is skipped there.
+  private-names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked files for private names
+        env:
+          PRIVATE_NAME_PATTERN: ${{ secrets.PRIVATE_NAME_PATTERN }}
+          REQUIRE_PATTERN: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: scripts/check-private-names.sh
+
   # ── Build & typecheck API ────────────────────────────────────────
   build-api:
     runs-on: ubuntu-latest

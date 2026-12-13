@@ -47,7 +47,9 @@ fi
 # 3. Text inside Office Open XML documents (zip containers).
 while IFS= read -r file; do
   [ -n "$file" ] || continue
-  if unzip -p "$file" 2>/dev/null | grep -a -E -i -q -- "$pattern"; then
+  # No `grep -q` here: with pipefail, grep exiting early makes unzip fail
+  # with SIGPIPE and the whole test false.
+  if { unzip -p "$file" 2>/dev/null || true; } | grep -a -E -i -- "$pattern" >/dev/null; then
     echo "Office document text matching the private-name pattern:"
     printf '  %s\n' "$file" | mask
     found=1
