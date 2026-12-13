@@ -84,8 +84,8 @@ tenantRoutes.get('/:slug/logo', async (c) => {
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=300',
+        // The app-wide CSP (script-src 'self', no inline script) also covers SVG logos.
         'X-Content-Type-Options': 'nosniff',
-        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
       },
     });
   } catch (error) {
