@@ -4,7 +4,7 @@ import { DOMParser } from '@xmldom/xmldom';
 
 /**
  * Default required section labels used when no explicit list is provided.
- * Mirrors the legacy Scalian template contract; ports that have a richer
+ * Mirrors the legacy banded template contract; ports that have a richer
  * template manifest should pass `requiredSections` explicitly.
  */
 const DEFAULT_REQUIRED_SECTIONS = [

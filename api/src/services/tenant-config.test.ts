@@ -15,7 +15,7 @@ const {
 test('normalizeTenantSlug falls back to the default tenant and lowercases valid slugs', () => {
   assert.equal(normalizeTenantSlug(), DEFAULT_TENANT_SLUG);
   assert.equal(normalizeTenantSlug('   '), DEFAULT_TENANT_SLUG);
-  assert.equal(normalizeTenantSlug('Scalian'), 'scalian');
+  assert.equal(normalizeTenantSlug('Client-A'), 'client-a');
   assert.equal(normalizeTenantSlug('tenant-42'), 'tenant-42');
 });
 
@@ -39,12 +39,12 @@ test('normalizeTenantSlug rejects reserved and malformed slugs', () => {
 
 test('resolveTenantSlug prefers explicit route slug over header and default fallback', () => {
   assert.equal(
-    resolveTenantSlug({ explicitSlug: 'cgi', headerTenant: 'scalian' }),
-    'cgi',
+    resolveTenantSlug({ explicitSlug: 'client-b', headerTenant: 'client-a' }),
+    'client-b',
   );
   assert.equal(
-    resolveTenantSlug({ headerTenant: 'scalian' }),
-    'scalian',
+    resolveTenantSlug({ headerTenant: 'client-a' }),
+    'client-a',
   );
   assert.equal(
     resolveTenantSlug({}),
@@ -53,12 +53,12 @@ test('resolveTenantSlug prefers explicit route slug over header and default fall
 });
 
 test('normalizeTenantKey lowercases and validates supported prefixes', () => {
-  assert.equal(normalizeTenantKey('DIRECT:Scalian'), 'direct:scalian');
+  assert.equal(normalizeTenantKey('DIRECT:Client-A'), 'direct:client-a');
   assert.equal(normalizeTenantKey('ms:abc-def-uuid'), 'ms:abc-def-uuid');
   assert.equal(normalizeTenantKey('gws:Example.COM'), 'gws:example.com');
 
   assert.throws(
-    () => normalizeTenantKey('bad:scalian'),
+    () => normalizeTenantKey('bad:client-a'),
     (error: unknown) =>
       error instanceof TenantConfigError &&
       error.code === 'invalid_tenant_key' &&
@@ -68,8 +68,8 @@ test('normalizeTenantKey lowercases and validates supported prefixes', () => {
 
 test('getTenantConfigByTenantKey resolves the seeded direct tenant', async () => {
   clearTenantConfigCache();
-  const config = await getTenantConfigByTenantKey('direct:scalian');
+  const config = await getTenantConfigByTenantKey('direct:client-a');
 
-  assert.equal(config.slug, 'scalian');
-  assert.equal(config.tenantKey, 'direct:scalian');
+  assert.equal(config.slug, 'client-a');
+  assert.equal(config.tenantKey, 'direct:client-a');
 });

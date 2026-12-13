@@ -17,8 +17,8 @@ const DEFAULT_RENDERING: TemplateRendering = {
   jobStyle: 'ats-plain',
 };
 
-function loadScalianTenantConfig(): TenantConfig {
-  const configPath = fileURLToPath(new URL('../../templates/tenants/scalian/config.json', import.meta.url));
+function loadClientATenantConfig(): TenantConfig {
+  const configPath = fileURLToPath(new URL('../../templates/tenants/client-a/config.json', import.meta.url));
   const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Record<string, unknown>;
 
   const templateContract: TemplateContract = ensureTemplateContract({
@@ -54,13 +54,13 @@ function loadScalianTenantConfig(): TenantConfig {
 const DUMMY_DOCX_BYTES = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
 
 test('tenantConfigToTemplateAssets produces a manifest that passes validateTemplateManifest', () => {
-  const tenantConfig = loadScalianTenantConfig();
+  const tenantConfig = loadClientATenantConfig();
 
   const assets = tenantConfigToTemplateAssets(tenantConfig, DUMMY_DOCX_BYTES);
 
   assert.equal(assets.manifest.version, '1.0');
-  assert.equal(assets.manifest.tenantKey, 'direct:scalian');
-  assert.equal(assets.manifest.naming, 'Scalian_Profile_{name}.docx');
+  assert.equal(assets.manifest.tenantKey, 'direct:client-a');
+  assert.equal(assets.manifest.naming, 'ClientA_Profile_{name}.docx');
   assert.equal(assets.baseDocx, DUMMY_DOCX_BYTES);
   assert.equal(assets.baseDocx.length, DUMMY_DOCX_BYTES.length);
 
@@ -94,7 +94,7 @@ test('tenantConfigToTemplateAssets produces a manifest that passes validateTempl
 });
 
 test('tenantConfigToTemplateAssets falls back to direct:slug when tenantKey is absent', () => {
-  const tenantConfig = loadScalianTenantConfig();
+  const tenantConfig = loadClientATenantConfig();
   const legacyTenantConfig = {
     ...tenantConfig,
     tenantKey: undefined,
@@ -102,19 +102,18 @@ test('tenantConfigToTemplateAssets falls back to direct:slug when tenantKey is a
 
   const assets = tenantConfigToTemplateAssets(legacyTenantConfig, DUMMY_DOCX_BYTES);
 
-  assert.equal(assets.manifest.tenantKey, 'direct:scalian');
+  assert.equal(assets.manifest.tenantKey, 'direct:client-a');
 });
 
 test('tenantConfigToTemplateAssets derives brand tokens from templateContract.styleTokens', () => {
-  const tenantConfig = loadScalianTenantConfig();
+  const tenantConfig = loadClientATenantConfig();
 
   const assets = tenantConfigToTemplateAssets(tenantConfig, DUMMY_DOCX_BYTES);
 
-  // Scalian's runtime default now points at the legacy renderer, but the
-  // generic UAT path still receives Scalian-like tokens through the manifest.
-  assert.equal(assets.brand.primary, '#7030A0');
-  assert.equal(assets.brand.secondary, '#7030A0');
-  assert.equal(assets.brand.accent, '#7030A0');
+  // The generic renderer receives the brand tokens through the manifest.
+  assert.equal(assets.brand.primary, '#2F4A6D');
+  assert.equal(assets.brand.secondary, '#2F4A6D');
+  assert.equal(assets.brand.accent, '#2F4A6D');
   assert.equal(assets.brand.fontFamily, 'Cambria');
 
   // Rendering hints are forwarded too: this matters for the OOXML renderer
@@ -122,6 +121,6 @@ test('tenantConfigToTemplateAssets derives brand tokens from templateContract.st
   assert.equal(assets.manifest.rendering?.headerStyle, 'ats-minimal');
   assert.equal(assets.manifest.rendering?.sectionStyle, 'classic-band');
   assert.equal(assets.manifest.rendering?.jobStyle, 'classic-consulting');
-  assert.equal(assets.manifest.rendering?.colors?.accent, '#7030A0');
+  assert.equal(assets.manifest.rendering?.colors?.accent, '#2F4A6D');
   assert.equal(assets.manifest.rendering?.fonts?.heading, 'Cambria');
 });

@@ -33,9 +33,9 @@ import {
   writeTemplateHeader,
 } from './template/render.js';
 import {
-  buildLegacyScalianDocumentXml,
-  buildLegacyScalianHeaderXml,
-} from './template/scalian-legacy.js';
+  buildLegacyBandedDocumentXml,
+  buildLegacyBandedHeaderXml,
+} from './template/legacy-banded.js';
 import { unpackDocx, packDocx } from './docx/tools.js';
 import { manifestToContract } from './template/bridge.js';
 import {
@@ -242,7 +242,7 @@ async function renderDocxFromContract(params: {
     const xmlHeader = await getXmlHeader(documentXmlPath);
     const escaped = escapeCvData(params.data);
     const documentXml = params.renderer === 'legacy-banded'
-      ? buildLegacyScalianDocumentXml(escaped, params.contract, xmlHeader)
+      ? buildLegacyBandedDocumentXml(escaped, params.contract, xmlHeader)
       : buildTemplateDocumentXml(escaped, params.contract, xmlHeader);
     await writeFile(documentXmlPath, documentXml, 'utf-8');
 
@@ -255,7 +255,7 @@ async function renderDocxFromContract(params: {
       try {
         if (params.renderer === 'legacy-banded') {
           const headerXml = await readFile(headerPath, 'utf-8');
-          await writeFile(headerPath, buildLegacyScalianHeaderXml(headerXml, {
+          await writeFile(headerPath, buildLegacyBandedHeaderXml(headerXml, {
             name: escaped.name,
             title_line1: escaped.title_line1,
             title_line2: escaped.title_line2,

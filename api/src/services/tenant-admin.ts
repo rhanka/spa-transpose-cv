@@ -72,9 +72,9 @@ async function inferTemplateProfile(templateBuffer: Buffer): Promise<TemplateAna
     || text.includes('SELECTED EXPERIENCE')
     || text.includes('INDUSTRY EXPERIENCE')
   ) {
-    return 'cgi';
+    return 'sectioned';
   }
-  return 'scalian';
+  return 'banded';
 }
 
 async function upsertRegistryEntry(entry: {

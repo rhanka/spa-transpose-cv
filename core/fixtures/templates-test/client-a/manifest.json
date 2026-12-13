@@ -1,7 +1,7 @@
 {
   "version": "1.0",
-  "tenantKey": "direct:scalian-test",
-  "naming": "Scalian_Profile_{name}.docx",
+  "tenantKey": "direct:client-a-test",
+  "naming": "ClientA_Profile_{name}.docx",
   "header": {
     "nameSlot":       { "paragraphIndex": 0, "runIndex": 0, "maxChars": 80 },
     "titleLine1Slot": { "paragraphIndex": 1, "runIndex": 0, "maxChars": 40 },

@@ -158,7 +158,7 @@ smoke-tenant-e2e: ## Run tenant E2E smoke (TENANT=_default|scalian)
 
 .PHONY: analyze-template-docx
 analyze-template-docx: ## Analyze a supplier DOCX example into a TemplateContract (PROFILE=..., INPUT_FILE=..., OUTPUT_FILE=...)
-	$(COMPOSE_DEV) exec api sh -c 'PROFILE="$(if $(strip $(PROFILE)),$(PROFILE),cgi)"; INPUT_FILE="$(if $(strip $(INPUT_FILE)),$(INPUT_FILE),templates/references/cgi_source_example_fictional.docx)"; OUTPUT_FILE="$(if $(strip $(OUTPUT_FILE)),$(OUTPUT_FILE),templates/references/cgi_source_analysis.json)"; npx tsx scripts/analyze-template-docx.ts "$$PROFILE" "$$INPUT_FILE" "$$OUTPUT_FILE"'
+	$(COMPOSE_DEV) exec api sh -c 'PROFILE="$(if $(strip $(PROFILE)),$(PROFILE),sectioned)"; INPUT_FILE="$(if $(strip $(INPUT_FILE)),$(INPUT_FILE),templates/references/cgi_source_example_fictional.docx)"; OUTPUT_FILE="$(if $(strip $(OUTPUT_FILE)),$(OUTPUT_FILE),templates/references/cgi_source_analysis.json)"; npx tsx scripts/analyze-template-docx.ts "$$PROFILE" "$$INPUT_FILE" "$$OUTPUT_FILE"'
 
 .PHONY: uat-tenant
 uat-tenant: ## Run tenant smoke flow once (TENANT=..., TARGET_COMPANY=...)

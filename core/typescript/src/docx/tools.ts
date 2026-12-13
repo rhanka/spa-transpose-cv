@@ -1,7 +1,7 @@
 /**
  * docx-tools.ts — Unpack/pack/validate for .docx files.
  *
- * TypeScript port of scalian_docx_tools.py using JSZip and @xmldom/xmldom.
+ * TypeScript port of the legacy Python docx tools using JSZip and @xmldom/xmldom.
  */
 
 import { existsSync } from 'node:fs';

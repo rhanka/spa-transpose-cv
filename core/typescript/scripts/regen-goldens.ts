@@ -7,7 +7,7 @@
  *     run --rm --workdir /app api \
  *     npx tsx core/typescript/scripts/regen-goldens.ts
  *
- * Each entry in FIXTURES_TO_REGEN is paired with the scalian test template
+ * Each entry in FIXTURES_TO_REGEN is paired with the client-a test template
  * fixture and a stub LlmProvider that returns the matching expected
  * extraction JSON. The script writes <fixture-id>.<template>.docx into
  * core/golden/.
@@ -35,7 +35,7 @@ const FIXTURES_TO_REGEN = [
   // Future: cv-002, cv-003 once their fixtures land.
 ];
 
-const TEMPLATE_KEY = 'scalian';
+const TEMPLATE_KEY = 'client-a';
 
 // The script is invoked from the monorepo root (--workdir /app), so cwd is
 // the repo root in dev. Resolve relative to cwd to keep this robust against

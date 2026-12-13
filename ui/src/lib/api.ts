@@ -60,7 +60,7 @@ export interface AdminTenantCreateResponse {
   active: boolean;
   routeBase: string;
   tenantKeyPrefix: string;
-  templateProfile: 'scalian' | 'cgi';
+  templateProfile: 'banded' | 'sectioned';
   companyUrl: string;
 }
 

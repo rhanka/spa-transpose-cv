@@ -17,7 +17,7 @@ Then `git add core/golden/ && git commit -m "test(core): regenerate goldens afte
 
 ## Naming
 
-`<fixture-id>.<template-key>.docx` — e.g. `cv-001-junior-pm.scalian.docx`.
+`<fixture-id>.<template-key>.docx` — e.g. `cv-001-junior-pm.client-a.docx`.
 
 ## Don't edit by hand
 
@@ -30,4 +30,4 @@ The current `transpose()` renderer is not byte-deterministic (DOCX
 contains some IDs / timestamps that vary between runs). The equivalence
 test therefore falls back to a structural check (size within 5% + valid
 ZIP magic) when byte-equality fails. Python normalization/equivalence
-exists for the P1.2-scoped Scalian fixture path.
+exists for the P1.2-scoped banded fixture path.

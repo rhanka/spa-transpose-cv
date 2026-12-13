@@ -9,7 +9,7 @@ import {
   type TemplateVariant,
 } from '@cv-transpose/core';
 
-export type TemplateAnalysisProfile = 'scalian' | 'cgi';
+export type TemplateAnalysisProfile = 'banded' | 'sectioned';
 
 export interface TemplateAnalysisResult {
   profile: TemplateAnalysisProfile;
@@ -51,9 +51,9 @@ const PROFILE_DEFAULTS: Record<TemplateAnalysisProfile, {
     lineTwip: number;
   };
 }> = {
-  scalian: {
+  banded: {
     variant: 'brand-accent',
-    outputPattern: 'Scalian_Profile_{name}.docx',
+    outputPattern: 'Profile_{name}.docx',
     sectionOrder: [
       { key: 'technicalSkills', label: 'TECHNICAL SKILLS', required: true, repeatable: false },
       { key: 'sectorSkills', label: 'SECTOR-SPECIFIC SKILLS', required: true, repeatable: false },
@@ -77,9 +77,9 @@ const PROFILE_DEFAULTS: Record<TemplateAnalysisProfile, {
       lineTwip: 300,
     },
   },
-  cgi: {
+  sectioned: {
     variant: 'consulting-classic',
-    outputPattern: 'CGI_Profile_{name}.docx',
+    outputPattern: 'Profile_{name}.docx',
     sectionOrder: [
       { key: 'executiveSummary', label: 'PROFILE', required: false, repeatable: false },
       { key: 'technicalSkills', label: 'SKILLS SUMMARY', required: true, repeatable: false },
@@ -117,7 +117,7 @@ const HEADING_HINTS: Array<{
   { matchers: [/^EDUCATION\/CERTIFICATION$/i, /^EDUCATION$/i, /^TRAININGS AND CERTIFICATIONS$/i, /^EDUCATION & CERTIFICATIONS$/i], normalizedLabel: 'EDUCATION & CERTIFICATIONS' },
   { matchers: [/^PROFILE$/i, /^PROFIL$/i], normalizedLabel: 'PROFILE' },
   { matchers: [/^SKILLS SUMMARY$/i], normalizedLabel: 'SKILLS SUMMARY' },
-  { matchers: [/^SELECTED EXPERIENCE$/i, /^EXP[ÉE]RIENCE CGI$/i], normalizedLabel: 'SELECTED EXPERIENCE' },
+  { matchers: [/^SELECTED EXPERIENCE$/i], normalizedLabel: 'SELECTED EXPERIENCE' },
   { matchers: [/^ADDITIONAL EXPERIENCE$/i, /^AUTRES EXP[ÉE]RIENCES(?: \(EXTRAIT\))?$/i], normalizedLabel: 'ADDITIONAL EXPERIENCE' },
   { matchers: [/^INDUSTRY EXPERIENCE$/i, /^Industry experience$/], normalizedLabel: 'INDUSTRY EXPERIENCE' },
 ];
@@ -255,7 +255,7 @@ function buildReferenceHeader(
   profile: TemplateAnalysisProfile,
   header: Awaited<ReturnType<typeof extractHeaderInfo>>,
 ): TemplateAnalysisResult['detectedHeader'] {
-  if (profile === 'scalian') {
+  if (profile === 'banded') {
     const title = [header.name, header.title_line1].filter(Boolean).join(' ').trim() || 'Executive Advisor';
     const years = [header.title_line2, header.years].filter(Boolean).join(' ').trim() || 'XX years of experience';
     return {
@@ -286,10 +286,10 @@ function buildSections(
       if (section.required) {
         return true;
       }
-      if (profile === 'cgi' && section.key === 'executiveSummary') {
+      if (profile === 'sectioned' && section.key === 'executiveSummary') {
         return detected.has('PROFILE');
       }
-      if (profile === 'cgi' && section.key === 'additionalExperience') {
+      if (profile === 'sectioned' && section.key === 'additionalExperience') {
         return detected.has('ADDITIONAL EXPERIENCE');
       }
       return detected.has(section.label.toUpperCase());
@@ -325,13 +325,13 @@ function buildContract(params: {
     header: {
       fields: [
         { key: 'name', placeholder: 'Candidate Name' },
-        { key: 'headline', placeholder: params.profile === 'cgi' ? 'Executive Consulting Headline' : 'Executive Advisor' },
-        { key: 'subheadline', placeholder: params.profile === 'cgi' ? 'Consulting Lead' : 'Transformation & Delivery Lead' },
+        { key: 'headline', placeholder: params.profile === 'sectioned' ? 'Executive Consulting Headline' : 'Executive Advisor' },
+        { key: 'subheadline', placeholder: params.profile === 'sectioned' ? 'Consulting Lead' : 'Transformation & Delivery Lead' },
         { key: 'years_of_experience', placeholder: 'XX years of experience' },
       ],
       limits: {
-        headlineMaxChars: params.profile === 'cgi' ? 52 : 40,
-        subheadlineMaxChars: params.profile === 'cgi' ? 52 : 40,
+        headlineMaxChars: params.profile === 'sectioned' ? 52 : 40,
+        subheadlineMaxChars: params.profile === 'sectioned' ? 52 : 40,
       },
     },
     sections,
@@ -399,10 +399,10 @@ export async function analyzeTemplateDocx(
   });
 
   const notes: string[] = [];
-  if (profile === 'cgi' && headings.includes('TRAININGS AND CERTIFICATIONS')) {
+  if (profile === 'sectioned' && headings.includes('TRAININGS AND CERTIFICATIONS')) {
     notes.push('Merged EDUCATION and TRAININGS AND CERTIFICATIONS into EDUCATION & CERTIFICATIONS.');
   }
-  if (profile === 'cgi' && !headings.includes('INDUSTRY EXPERIENCE')) {
+  if (profile === 'sectioned' && !headings.includes('INDUSTRY EXPERIENCE')) {
     notes.push('INDUSTRY EXPERIENCE inferred from the summary table when not exposed as an uppercase section heading.');
   }
   notes.push('Header placeholders normalized for committed reference artifacts.');

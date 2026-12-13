@@ -94,17 +94,17 @@ describe('template-manifest-v1 rendering block', () => {
   });
 });
 
-describe('scalian test manifest fixture', () => {
+describe('client-a test manifest fixture', () => {
   it('validates against the v1 schema', () => {
     const fixturePath = new URL(
-      '../../../../core/fixtures/templates-test/scalian/manifest.json',
+      '../../../../core/fixtures/templates-test/client-a/manifest.json',
       import.meta.url,
     );
     const raw = fs.readFileSync(fixturePath, 'utf8');
     const result = validateTemplateManifest(JSON.parse(raw));
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.manifest.tenantKey).toBe('direct:scalian-test');
+      expect(result.manifest.tenantKey).toBe('direct:client-a-test');
       expect(result.manifest.sections.map(s => s.label)).toEqual([
         'TECHNICAL SKILLS',
         'SECTOR-SPECIFIC SKILLS',

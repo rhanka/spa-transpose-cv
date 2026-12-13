@@ -63,7 +63,7 @@ after(() => {
 
 test('serves the tenant manifest over the assets API with JWT auth', async () => {
   clearJwksCache();
-  const tenantKey = 'direct:scalian';
+  const tenantKey = 'direct:client-a';
   const response = await app.request(`https://cv-api.sent-tech.ca/api/v1/tenants/${encodeURIComponent(tenantKey)}/manifest`, {
     headers: {
       Authorization: `Bearer ${makeBearerToken(tenantKey)}`,
@@ -76,12 +76,12 @@ test('serves the tenant manifest over the assets API with JWT auth', async () =>
 
   const manifest = await response.json();
   assert.equal(manifest.version, '1.0');
-  assert.equal(manifest.tenantKey, 'direct:scalian');
+  assert.equal(manifest.tenantKey, 'direct:client-a');
 });
 
 test('serves the tenant base.docx over the assets API with JWT auth', async () => {
   clearJwksCache();
-  const tenantKey = 'direct:scalian';
+  const tenantKey = 'direct:client-a';
   const response = await app.request(`https://cv-api.sent-tech.ca/api/v1/tenants/${encodeURIComponent(tenantKey)}/base.docx`, {
     headers: {
       Authorization: `Bearer ${makeBearerToken(tenantKey)}`,
@@ -101,7 +101,7 @@ test('serves the tenant base.docx over the assets API with JWT auth', async () =
 
 test('serves the tenant brand tokens over the assets API with JWT auth', async () => {
   clearJwksCache();
-  const tenantKey = 'direct:scalian';
+  const tenantKey = 'direct:client-a';
   const response = await app.request(`https://cv-api.sent-tech.ca/api/v1/tenants/${encodeURIComponent(tenantKey)}/brand`, {
     headers: {
       Authorization: `Bearer ${makeBearerToken(tenantKey)}`,
@@ -113,13 +113,13 @@ test('serves the tenant brand tokens over the assets API with JWT auth', async (
   assert.match(response.headers.get('content-type') ?? '', /application\/json/);
 
   const brand = await response.json();
-  assert.equal(brand.primary, '#7030A0');
+  assert.equal(brand.primary, '#2F4A6D');
   assert.equal(brand.fontFamily, 'Cambria');
 });
 
 test('rejects a JWT whose tenant key does not match the request path', async () => {
   clearJwksCache();
-  const response = await app.request('https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/manifest', {
+  const response = await app.request('https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/manifest', {
     headers: {
       Authorization: `Bearer ${makeBearerToken('direct:_default')}`,
     },
