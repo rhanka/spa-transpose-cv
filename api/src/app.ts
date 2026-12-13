@@ -12,9 +12,17 @@ import { adminRoutes } from './routes/admin.js';
 
 export const app = new Hono();
 
-const legacyTenantHosts = new Map<string, string>([
-  ['scalian-cv.sent-tech.ca', 'scalian'],
-]);
+/** Parse "host=slug,host2=slug2" into a host → tenant slug map; malformed pairs are skipped. */
+export function parseLegacyTenantHosts(value: string): Map<string, string> {
+  const hosts = new Map<string, string>();
+  for (const pair of value.split(',')) {
+    const [host, slug] = pair.split('=').map((part) => part?.trim() ?? '');
+    if (host && slug) hosts.set(host.toLowerCase(), slug);
+  }
+  return hosts;
+}
+
+const legacyTenantHosts = parseLegacyTenantHosts(env.LEGACY_TENANT_HOSTS);
 
 function getRequestHostname(c: Context): string {
   const forwardedHost = c.req.header('x-forwarded-host')?.split(',')[0]?.trim();

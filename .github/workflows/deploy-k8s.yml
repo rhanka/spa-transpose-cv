@@ -131,8 +131,14 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          LEGACY_TENANT_HOST: ${{ secrets.LEGACY_TENANT_HOST }}
+          LEGACY_TENANT_SLUG: ${{ secrets.LEGACY_TENANT_SLUG }}
         shell: bash
         run: |
+          if [ -z "$LEGACY_TENANT_HOST" ] || [ -z "$LEGACY_TENANT_SLUG" ]; then
+            echo "Missing LEGACY_TENANT_HOST or LEGACY_TENANT_SLUG secret" >&2
+            exit 1
+          fi
           kubectl -n "$NAMESPACE" create secret generic transpose-cv-api-secrets \
             --from-literal=ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" \
             --from-literal=OPENAI_API_KEY="$OPENAI_API_KEY" \
@@ -148,13 +154,18 @@ jobs:
             --from-literal=SMTP_USER="$SMTP_USER" \
             --from-literal=SMTP_PASS="$SMTP_PASS" \
             --from-literal=SMTP_FROM="${SMTP_FROM:-cv-transpose@sent-tech.ca}" \
+            --from-literal=LEGACY_TENANT_HOSTS="$LEGACY_TENANT_HOST=$LEGACY_TENANT_SLUG" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Deploy manifests
+        env:
+          LEGACY_TENANT_HOST: ${{ secrets.LEGACY_TENANT_HOST }}
         shell: bash
         run: |
+          set -o pipefail
           kubectl kustomize k8s \
             | sed "s/REPLACE_WITH_GIT_SHA/${{ steps.meta.outputs.tag }}/g" \
+            | sed "s/REPLACE_WITH_LEGACY_TENANT_HOST/${LEGACY_TENANT_HOST}/g" \
             | kubectl apply -f -
 
       - name: Wait for rollout
