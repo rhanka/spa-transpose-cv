@@ -15,7 +15,7 @@
 - Le plan **exécute depuis une nouvelle branche `wip/p1.1-core-extraction` créée à partir de `wip/saturation-and-celestial`** (pas depuis `master` qui n'a pas le code multi-tenant). Les deux branches WIP n'ont pas d'ancêtre commun, ne pas tenter de merge.
 - Toute commande `npm` / `node` / `npx` / `tsc` / `vitest` est exécutée **dans un container Docker** via `docker compose exec` ou `docker compose run --rm` (contrainte projet, jamais de Node natif sur l'hôte).
 - Le fix saturation LibreOffice est **déjà appliqué** dans la baseline `wip/saturation-and-celestial` (orchestrator.ts + text-extractor.ts + Dockerfile + docker-compose).
-- Les fichiers untracked locaux (`Scalian_Template.docx`, `outputs/`, `e2e/`, etc.) sont **du scratch hors-périmètre** et restent untracked.
+- Les fichiers untracked locaux (`Client A_Template.docx`, `outputs/`, `e2e/`, etc.) sont **du scratch hors-périmètre** et restent untracked.
 - Aucune fixture ne doit contenir de PII réelle (consigne historique : tous les CVs sont fictifs, anonymes).
 
 ## Avant / après — vue arborescente
@@ -29,7 +29,7 @@ api/src/services/
   ├── docx-reader.ts           # lecture DOCX vers texte
   ├── docx-tooling.ts          # outils DOCX TS
   ├── font-embedding.ts        # embedding OOXML fonts Lato
-  ├── scalian-xml.ts           # ancien moteur Scalian-only
+  ├── banded-xml.ts           # ancien moteur Client A-only
   ├── template-contract.ts     # contrat template
   ├── template-xml.ts          # rendu OOXML multi-variantes (À SIMPLIFIER)
   ├── template-preview.ts      # rendu PNG galerie (À SUPPRIMER)
@@ -79,9 +79,9 @@ core/
   │   ├── cv-002-senior-archi.expected-extraction.json
   │   └── cv-003-multi-langue.pdf
   └── golden/
-      ├── cv-001-junior-pm.scalian.docx
-      ├── cv-002-senior-archi.scalian.docx
-      └── cv-003-multi-langue.scalian.docx
+      ├── cv-001-junior-pm.client-a.docx
+      ├── cv-002-senior-archi.client-a.docx
+      └── cv-003-multi-langue.client-a.docx
 api/
   ├── src/
   │   ├── routes/                        # inchangé
@@ -105,7 +105,7 @@ ui/src/lib/pages/UploadPage.svelte       # gallery retirée
 ```
 
 Fichiers **supprimés** au cours du plan :
-- `api/src/services/scalian-xml.ts` (déprécié, plus consommé après simplification)
+- `api/src/services/banded-xml.ts` (déprécié, plus consommé après simplification)
 - `api/src/services/template-variant-catalog.ts` (catalogue galerie)
 - `api/src/services/template-preview.ts` (rendu PNG galerie)
 - `api/src/services/template-xml.ts` (déplacé dans core et simplifié — variantes retirées)
@@ -1077,7 +1077,7 @@ git commit -m "refactor: simplify template-xml to single tenant-template path an
 ### Task 19 — Supprimer la customisation end-user
 
 **Files:**
-- Delete: `api/src/services/scalian-xml.ts`
+- Delete: `api/src/services/banded-xml.ts`
 - Delete: `api/src/services/template-variant-catalog.ts`
 - Delete: `api/src/services/template-preview.ts`
 - Delete: `api/src/services/docx-tooling.ts` (résidu preview/proof, après Task 15)
@@ -1087,7 +1087,7 @@ git commit -m "refactor: simplify template-xml to single tenant-template path an
 - [ ] **Step 1: Identifier les call-sites des fichiers à supprimer**
 
 ```bash
-grep -rn 'scalian-xml\|template-variant-catalog\|template-preview\|docx-tooling' api/src/ ui/src/ --include='*.ts' --include='*.svelte' | head
+grep -rn 'banded-xml\|template-variant-catalog\|template-preview\|docx-tooling' api/src/ ui/src/ --include='*.ts' --include='*.svelte' | head
 ```
 
 Tous les imports trouvés vont être supprimés.
@@ -1095,7 +1095,7 @@ Tous les imports trouvés vont être supprimés.
 - [ ] **Step 2: Supprimer les fichiers `api/src/services/`**
 
 ```bash
-git rm api/src/services/scalian-xml.ts \
+git rm api/src/services/banded-xml.ts \
        api/src/services/template-variant-catalog.ts \
        api/src/services/template-preview.ts \
        api/src/services/docx-tooling.ts
@@ -1146,7 +1146,7 @@ import { readFileSync } from 'node:fs';
 
 describe('validatePage1', () => {
   it('returns warnings array (may be empty) for a real DOCX', async () => {
-    const docx = readFileSync(new URL('../../../../core/golden/cv-001-junior-pm.scalian.docx', import.meta.url));
+    const docx = readFileSync(new URL('../../../../core/golden/cv-001-junior-pm.client-a.docx', import.meta.url));
     const r = await validatePage1(new Uint8Array(docx), {
       experienceSectionLabel: 'EXPERIENCE',
       sectorSectionLabel: 'COMPETENCES'
@@ -1253,9 +1253,9 @@ const fakeLlm: LlmProvider = {
   }
 };
 
-const baseDocx = readFileSync(new URL('../../../core/fixtures/templates-test/scalian/base.docx', import.meta.url));
+const baseDocx = readFileSync(new URL('../../../core/fixtures/templates-test/client-a/base.docx', import.meta.url));
 const manifest = JSON.parse(
-  readFileSync(new URL('../../../core/fixtures/templates-test/scalian/manifest.json', import.meta.url), 'utf8')
+  readFileSync(new URL('../../../core/fixtures/templates-test/client-a/manifest.json', import.meta.url), 'utf8')
 );
 
 const assets: TemplateAssets = {
@@ -1280,7 +1280,7 @@ describe('transpose', () => {
 });
 ```
 
-(Le fixture `cv-001-junior-pm.pdf` et `templates-test/scalian/*` sont créés en Task 22+.)
+(Le fixture `cv-001-junior-pm.pdf` et `templates-test/client-a/*` sont créés en Task 22+.)
 
 - [ ] **Step 2: Implémenter**
 
@@ -1364,25 +1364,25 @@ git commit -m "feat(core): implement transpose() orchestrator over the 5-step pi
 ### Task 22 — Templates de test (deux variantes minimales)
 
 **Files:**
-- Create: `core/fixtures/templates-test/scalian/manifest.json`
-- Create: `core/fixtures/templates-test/scalian/base.docx` (copie sanitisée du Scalian d'exemple)
+- Create: `core/fixtures/templates-test/client-a/manifest.json`
+- Create: `core/fixtures/templates-test/client-a/base.docx` (copie sanitisée du Client A d'exemple)
 
-- [ ] **Step 1: Copier le `base.docx` Scalian existant**
+- [ ] **Step 1: Copier le `base.docx` Client A existant**
 
 ```bash
-mkdir -p core/fixtures/templates-test/scalian
-cp api/templates/scalian/base.docx core/fixtures/templates-test/scalian/base.docx 2>/dev/null \
+mkdir -p core/fixtures/templates-test/client-a
+cp api/templates/client-a/base.docx core/fixtures/templates-test/client-a/base.docx 2>/dev/null \
   || echo "Ajuster le chemin source"
 ```
 Vérifier qu'aucune PII réelle n'y est. Si nécessaire, ouvrir et neutraliser. Dans le doute : abandonner et arbitrer avec utilisateur.
 
 - [ ] **Step 2: Écrire un manifest minimal**
 
-`core/fixtures/templates-test/scalian/manifest.json` :
+`core/fixtures/templates-test/client-a/manifest.json` :
 ```json
 {
   "version": "1.0",
-  "tenantKey": "direct:scalian-test",
+  "tenantKey": "direct:client-a-test",
   "naming": "{name}_CV.docx",
   "header": {
     "nameSlot": { "paragraphIndex": 0, "runIndex": 0, "maxChars": 80 },
@@ -1410,7 +1410,7 @@ Ajouter un test qui charge ce fichier et vérifie qu'il valide.
 
 ```bash
 git add core/fixtures/templates-test/
-git commit -m "test(core): add scalian test template (manifest + base.docx) for fixtures"
+git commit -m "test(core): add client-a test template (manifest + base.docx) for fixtures"
 ```
 
 ### Task 23 — Trois fixtures CVs anonymes
@@ -1446,9 +1446,9 @@ git commit -m "test(core): add 3 anonymous fixture CVs (junior, senior, multi-la
 ### Task 24 — Goldens DOCX pour les fixtures
 
 **Files:**
-- Create: `core/golden/cv-001-junior-pm.scalian.docx`
-- Create: `core/golden/cv-002-senior-archi.scalian.docx`
-- Create: `core/golden/cv-003-multi-langue.scalian.docx`
+- Create: `core/golden/cv-001-junior-pm.client-a.docx`
+- Create: `core/golden/cv-002-senior-archi.client-a.docx`
+- Create: `core/golden/cv-003-multi-langue.client-a.docx`
 
 - [ ] **Step 1: Script de génération**
 
@@ -1459,7 +1459,7 @@ import { transpose } from '../src/transpose.js';
 import type { LlmProvider, TemplateAssets } from '../src/index.js';
 
 const FIXTURES = ['cv-001-junior-pm', 'cv-002-senior-archi', 'cv-003-multi-langue'] as const;
-const TEMPLATE_KEY = 'scalian';
+const TEMPLATE_KEY = 'client-a';
 
 const baseDocx = readFileSync(new URL(`../../fixtures/templates-test/${TEMPLATE_KEY}/base.docx`, import.meta.url));
 const manifest = JSON.parse(
@@ -1670,13 +1670,13 @@ git commit -m "chore(docker): build api/ from monorepo root context to include c
 make up
 ```
 
-- [ ] **Step 2: Charger un tenant test (Scalian) + uploader un CV fixture**
+- [ ] **Step 2: Charger un tenant test (Client A) + uploader un CV fixture**
 
 Vérifier dans l'UI que le DOCX rendu est conforme à ce qu'on avait avant la refonte (visuellement ou en diff OOXML normalisé).
 
 - [ ] **Step 3: Vérifier que la galerie de templates n'apparaît plus**
 
-Le sélecteur de variante doit être absent. Le tenant `_default` rend avec le template par défaut, le tenant `scalian` rend avec son template Scalian.
+Le sélecteur de variante doit être absent. Le tenant `_default` rend avec le template par défaut, le tenant `client-a` rend avec son template Client A.
 
 - [ ] **Step 4: Vérifier la persistance et le DL**
 

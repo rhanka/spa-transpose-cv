@@ -2,7 +2,7 @@
 
 > Date : 2026-03-23
 
-Je voudrais que tu fasses tout en autonomie, jusqu'au déploiement du container SCW avec création du namespace, en t'inspirant profondément du scaffolding `../top-ai-ideas-full-stack`, et en clonant le look & feel de https://scalian.com (c'est pour Scalian qu'on fait ça), avec une SPA Svelte 5 permettant de :
+Je voudrais que tu fasses tout en autonomie, jusqu'au déploiement du container SCW avec création du namespace, en t'inspirant profondément du scaffolding `../top-ai-ideas-full-stack`, et en clonant le look & feel de https://client-a.example (c'est pour Client A qu'on fait ça), avec une SPA Svelte 5 permettant de :
 
 - Télécharger un lot de CV
 - Mettre un prompt d'orientation
@@ -18,8 +18,8 @@ Contraintes :
 
 Stack :
 - Frontend : SPA Svelte 5
-- Backend : TypeScript (port existant de scalian_xml.py / scalian_docx_tools.py)
+- Backend : TypeScript (port existant de banded_xml.py / legacy_docx_tools.py)
 - Agents : Claude API en parallèle
 - Déploiement : Container Scaleway (namespace à créer)
 - Référence scaffolding : ../top-ai-ideas-full-stack
-- Look & feel : clone de https://scalian.com
+- Look & feel : clone de https://client-a.example

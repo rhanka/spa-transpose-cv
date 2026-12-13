@@ -7,8 +7,8 @@
 ## 1. Entrées exploitées
 
 - Historique de session Claude récupéré localement
-- document source CGI brut hors git analysé en OOXML
-- `api/templates/references/scalian_source_reference.docx` analysé en OOXML
+- document source Client B brut hors git analysé en OOXML
+- `api/templates/references/client-a_source_reference.docx` analysé en OOXML
 - BetterCV :
   - catégories observées le 2026-04-10 : `Simple`, `Modern`, `One column`, `With photo`, `Professional`, `ATS`
   - promesse globale observée : 40+ templates orientés recrutement
@@ -17,28 +17,28 @@
 
 ## 2. Bloc A — Produit, template, routing
 
-### Q1 — CV CGI comme référence et neutralisation en template
+### Q1 — CV Client B comme référence et neutralisation en template
 
 Décision :
-- utiliser le CV CGI fourni comme référence d'analyse pour comprendre un second style de société de conseil
+- utiliser le CV Client B fourni comme référence d'analyse pour comprendre un second style de société de conseil
 - ne pas commiter le document source brut
-- produire à terme un template CGI neutralisé et un format neutre commun Scalian/CGI
+- produire à terme un template Client B neutralisé et un format neutre commun Client A/Client B
 
 Constats OOXML utiles :
-- CGI emploie une palette de marque rouge, avec `accent1 = #E31937`
+- Client B emploie une palette de marque rouge, avec `accent1 = #E31937`
 - présence d'un logo embarqué et de footers de confidentialité
 - structure très narrative, mono-colonne, avec forte densité de sections exécutives
-- Scalian fournit au contraire un header très compact et une structure plus normée par blocs
+- Client A fournit au contraire un header très compact et une structure plus normée par blocs
 
 Décision produit :
 - le template neutre commun doit reprendre :
-  - du Scalian : header court, structure de sortie stable, sections directement exploitables
-  - du CGI : richesse du profil exécutif, densité crédible des expériences, ton consulting senior
-- `cgi` devient le premier tenant publié de test pour valider le flux d'ajout d'un nouveau tenant
-- `scalian` reste intégré comme base de non-régression
+  - du Client A : header court, structure de sortie stable, sections directement exploitables
+  - du Client B : richesse du profil exécutif, densité crédible des expériences, ton consulting senior
+- `client-b` devient le premier tenant publié de test pour valider le flux d'ajout d'un nouveau tenant
+- `client-a` reste intégré comme base de non-régression
 
 Tests d'acceptation :
-- aucun nom, logo, footer légal, mention CGI/Scalian dans le template neutralisé
+- aucun nom, logo, footer légal, mention Client B/Client A dans le template neutralisé
 - rendu mono-colonne, sans photo, sans tableau critique pour ATS
 - sections et placeholders clairement identifiables pour un agent d'analyse de template
 
@@ -57,7 +57,7 @@ Catalogue recommandé phase 1 :
 - `ats-core`
   - une colonne, contraste fort, sections très sobres
 - `consulting-classic`
-  - synthèse Scalian/CGI, header exécutif + profil + expériences
+  - synthèse Client A/Client B, header exécutif + profil + expériences
 - `executive-modern`
   - espacement plus généreux, bandeau d'accent discret, hiérarchie visuelle plus premium
 - `professional-compact`
@@ -76,7 +76,7 @@ Décision :
 - le mode acceptable de phase 1 est une SPA unique avec :
   - `/` pour la version Sent Tech / tenant `_default`
   - `/{slug}/` pour les variantes tenant
-- l'ancien sous-domaine `scalian-cv.sent-tech.ca` devient une redirection vers `cv.sent-tech.ca/scalian/`
+- l'ancien sous-domaine `<legacy-client-host>` devient une redirection vers `cv.sent-tech.ca/client-a/`
 
 Contraintes de routing :
 - réserver `admin`, `api`, `session`
@@ -130,7 +130,7 @@ Contrat de sortie attendu du template-agent :
 - contraintes de longueur
 
 Tests d'acceptation :
-- Scalian et CGI doivent produire un `TemplateContract` comparable
+- Client A et Client B doivent produire un `TemplateContract` comparable
 - le mapper existant peut viser ce contrat sans logique hardcodée par marque
 
 ### Q6 — Auth admin simple, DB-less
@@ -164,8 +164,8 @@ Décision :
 - le slug dérive du domaine principal de l'entreprise en supprimant TLD et préfixes usuels
 
 Exemples :
-- `cgi.com` -> `cgi`
-- `scalian.com` -> `scalian`
+- `client-b.example` -> `client-b`
+- `client-a.example` -> `client-a`
 - `www.example-consulting.ca` -> `example-consulting`
 
 Tests d'acceptation :
@@ -194,7 +194,7 @@ Décision :
 
 Tests d'acceptation :
 - l'application fonctionne sans token Cloudflare large au runtime
-- la redirection de `scalian-cv.sent-tech.ca` est en place
+- la redirection de `<legacy-client-host>` est en place
 
 ## 5. Bloc D — Exécution, tests, migration
 
@@ -216,12 +216,12 @@ Axes parallélisables :
 
 Décision :
 - la reprise initiale migre seulement :
-  - le template Scalian
+  - le template Client A
   - l'éventuelle métadonnée de thème associée
 - pas de migration massive d'historique
 
 Tests d'acceptation :
-- `_default` et `scalian` sont chargeables depuis S3
+- `_default` et `client-a` sont chargeables depuis S3
 - aucun besoin de base de données
 
 ## 6. Résiduels encore ouverts

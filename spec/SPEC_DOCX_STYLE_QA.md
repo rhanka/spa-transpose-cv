@@ -49,10 +49,10 @@ Quand des differences sont detectees :
 Commandes :
 
 ```bash
-make create-cgi-source-example
+make create-client-b-source-example
 make docx-style-diff \
-  SOURCE_DOCX='tmp/private/cgi-source-input.docx' \
-  CANDIDATE_DOCX='api/templates/references/cgi_source_example_fictional.docx' \
+  SOURCE_DOCX='tmp/private/client-b-source-input.docx' \
+  CANDIDATE_DOCX='tmp/private/client-b-source-example-fictional.docx' \
   OUTPUT_JSON='tmp/docs/style-diff-after/report.json' \
   RENDER_DIR='tmp/docs/style-diff-after'
 ```

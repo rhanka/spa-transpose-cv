@@ -6,16 +6,16 @@
 
 ## 1. Contexte
 
-Le projet `spa-transpose-cv` est aujourd'hui une SPA brandée Scalian qui convertit des CV PDF/DOCX vers un format DOCX homogène au moyen d'un orchestrateur LLM parallèle.
+Le projet `spa-transpose-cv` est aujourd'hui une SPA brandée Client A qui convertit des CV PDF/DOCX vers un format DOCX homogène au moyen d'un orchestrateur LLM parallèle.
 
 Socle existant réutilisable :
-- UI SvelteKit 5 statique, aujourd'hui publiée sur `scalian-cv.sent-tech.ca`
-- API Hono / Node 24 / TypeScript, aujourd'hui publiée sur `scalian-cv-api.sent-tech.ca`
+- UI SvelteKit 5 statique, aujourd'hui publiée sur `<legacy-client-host>`
+- API Hono / Node 24 / TypeScript, aujourd'hui publiée sur `<legacy-client-api-host>`
 - outillage DOCX/OOXML TypeScript déjà en place
 - stockage de sessions chiffrées, éphémères, sans base de données
 - pipeline de build/deploy déjà opérationnel
 
-L'intention n'est plus de maintenir un produit Scalian-only, mais d'en faire une plateforme CV multi-tenant, DB-less, réutilisable pour plusieurs sociétés de conseil.
+L'intention n'est plus de maintenir un produit Client A-only, mais d'en faire une plateforme CV multi-tenant, DB-less, réutilisable pour plusieurs sociétés de conseil.
 
 ## 2. Vision cible
 
@@ -25,7 +25,7 @@ Le produit cible est `cv.sent-tech.ca`, avec deux usages principaux mutualisés.
 
 But :
 - convertir un CV source vers un format plus facile à lire pour les ATS et sites de recrutement
-- fournir un template neutre, dérivé du modèle Scalian mais sans logo ni marque
+- fournir un template neutre, dérivé du modèle Client A mais sans logo ni marque
 - proposer ensuite plusieurs variantes visuelles sûres pour les ATS
 
 Sorties attendues :
@@ -54,7 +54,7 @@ Le site résultant partage :
 - aucune dépendance forte à un sous-domaine par tenant dans la phase 1
 - aucun token DNS large dans le conteneur applicatif
 - aucun `Co-Authored-By`
-- le CV CGI fourni sert de référence d'analyse et ne doit pas être commité brut
+- le CV Client B fourni sert de référence d'analyse et ne doit pas être commité brut
 
 ## 4. Décisions déjà qualifiées
 
@@ -62,12 +62,12 @@ Décisions consolidées après récupération de la session Claude `fd867de2-819
 
 - Le mode de résolution principal sera path-based :
   - `cv.sent-tech.ca/` -> tenant `_default`
-  - `cv.sent-tech.ca/scalian/` -> tenant `scalian`
+  - `cv.sent-tech.ca/client-a/` -> tenant `client-a`
   - `cv.sent-tech.ca/{slug}/` -> autres tenants
 - Les anciens sous-domaines sont traités comme des redirections de compatibilité, pas comme le mode nominal.
 - La phase 1 n'a besoin que d'un seul CNAME canonique pour `cv.sent-tech.ca`.
 - L'application ne pilotera pas des créations DNS tenant par tenant au runtime.
-- La première migration S3 ne transporte que le template Scalian et l'éventuelle métadonnée de thème associée.
+- La première migration S3 ne transporte que le template Client A et l'éventuelle métadonnée de thème associée.
 - Le scraping de marque est limité aux composants réellement rendus dans l'UI, pas à une réplication exhaustive du site client.
 - Un agent d'analyse de template DOCX produit un contrat de structure cible consommé par le moteur de mapping existant.
 - Le runtime agent reste celui des providers déjà intégrés, sans couche supplémentaire de framework.
@@ -106,9 +106,9 @@ Décisions consolidées après récupération de la session Claude `fd867de2-819
 
 Trois familles de template structurent la suite :
 
-- Template Scalian actuel : base historique, déjà industrialisée
-- Template CGI neutralisé : référence d'analyse interne, utile pour enrichir le contrat cible
-- Template neutre commun : synthèse ATS-first des patterns Scalian + CGI, sans marque
+- Template Client A actuel : base historique, déjà industrialisée
+- Template Client B neutralisé : référence d'analyse interne, utile pour enrichir le contrat cible
+- Template neutre commun : synthèse ATS-first des patterns Client A + Client B, sans marque
 
 Le template neutre commun doit conserver :
 - un header exécutif court : nom, titre, années d'expérience
@@ -126,9 +126,9 @@ cv-transpose-config/
   tenants/_default/config.json
   tenants/_default/template.docx
   tenants/_default/theme.css
-  tenants/scalian/config.json
-  tenants/scalian/template.docx
-  tenants/scalian/theme.css
+  tenants/client-a/config.json
+  tenants/client-a/template.docx
+  tenants/client-a/theme.css
   tenants/{slug}/...
 ```
 
@@ -169,5 +169,5 @@ Les sujets encore à figer avant implémentation large sont limités :
 
 - quelles variantes visuelles livrer en première vague, parmi le catalogue neutre
 Décisions déjà actées :
-- `scalian` reste intégré comme base de non-régression
-- `cgi` devient le premier tenant publié de test pour valider le flux d'ajout d'un nouveau tenant
+- `client-a` reste intégré comme base de non-régression
+- `client-b` devient le premier tenant publié de test pour valider le flux d'ajout d'un nouveau tenant

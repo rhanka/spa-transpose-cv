@@ -208,7 +208,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { validateDocxStructure } from './docx-structure.js';
 
-const golden = readFileSync(new URL('../../../golden/cv-001-junior-pm.scalian.docx', import.meta.url));
+const golden = readFileSync(new URL('../../../golden/cv-001-junior-pm.client-a.docx', import.meta.url));
 
 describe('validateDocxStructure', () => {
   it('finds required section labels when present', async () => {

@@ -54,7 +54,7 @@ A standard LED bulb (10W) consumes 10 Wh per hour = 0.01 kWh/h.
 At French grid (50 gCO2/kWh): **0.5 gCO2 per hour of LED**.
 
 We use **0.5 gCO2 per LED-hour** (French grid) as the comparison unit,
-since Scalian is a French company.
+since Client A is a French company.
 
 Formula: `LED_minutes = gCO2_total / 0.5 * 60`
 

@@ -13,7 +13,7 @@ CV Transpose existe aujourd'hui en SaaS multi-tenant déployé sur Scaleway :
 - API Hono TypeScript (`api/`), shell SvelteKit statique (`ui/`), packagés en
   Docker, déployés via Scaleway Serverless Container.
 - Multi-tenant via slug d'URL (`cv.sent-tech.ca` pour `_default`,
-  `scalian.sent-tech.ca` pour Scalian, etc.).
+  `<legacy-client-host>` pour Client A, etc.).
 - Multi-LLM (Mistral, Anthropic, OpenAI, Gemini, Cohere) via une couche
   d'abstraction provider.
 - Stateless avec rétention chiffrée 48 h (AES-256-GCM, dérivation PBKDF2)
@@ -33,7 +33,7 @@ Publier en **agent natif productisé** sur :
 - **Gemini Enterprise Agentspace / Agent Gallery** (catalogue public Google).
   Un admin Workspace ajoute notre agent au catalogue de son entreprise,
   ses utilisateurs l'invoquent depuis Gemini.
-- **Shell web direct** conservé (`cv.sent-tech.ca`, `scalian.sent-tech.ca`,
+- **Shell web direct** conservé (`cv.sent-tech.ca`, `<legacy-client-host>`,
   futurs tenants directs) pour les acheteurs hors marketplace.
 
 Contraintes structurantes décidées :

@@ -40,9 +40,9 @@ Si dépassement → retry avec message d'erreur (pas de troncature).
 
 ### C — Nommage conforme CLAUDE.md
 
-- `Scalian_Profile_{Nom}_EN.docx`
-- Anonymisé (pattern `_XXXXX.pdf`) : `Scalian_Profile_Candidate_XXXXX_EN.docx`
-- Nominatif : `Scalian_Profile_{Prenom}_EN.docx`
+- `ClientA_Profile_{Nom}_EN.docx`
+- Anonymisé (pattern `_XXXXX.pdf`) : `ClientA_Profile_Candidate_XXXXX_EN.docx`
+- Nominatif : `ClientA_Profile_{Prenom}_EN.docx`
 
 ### D — Validation agent + conductor
 

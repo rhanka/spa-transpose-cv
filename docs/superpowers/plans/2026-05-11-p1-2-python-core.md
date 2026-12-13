@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the first Python port of `@cv-transpose/core` v0.2 for marketplace runtimes, scoped to the existing Scalian fixture and golden.
+**Goal:** Build the first Python port of `@cv-transpose/core` v0.2 for marketplace runtimes, scoped to the existing Client A fixture and golden.
 
 **Architecture:** Add `core/python/cv_transpose_core/` as a pure-Python package with a public `transpose(input_)` API mirroring the TypeScript contract in snake_case. Keep the implementation modular: public dataclasses, prompt loading, extraction, manifest-to-contract bridge, DOCX rendering, structural validation, normalization, and orchestration. Tests run through Docker and use the existing fixture/golden corpus.
 
@@ -24,7 +24,7 @@ Create:
 - `core/python/cv_transpose_core/manifest.py` - manifest validation.
 - `core/python/cv_transpose_core/contract.py` - manifest-to-contract bridge and output naming.
 - `core/python/cv_transpose_core/docx.py` - DOCX zip/XML read-write helpers.
-- `core/python/cv_transpose_core/render.py` - Scalian-compatible OOXML renderer.
+- `core/python/cv_transpose_core/render.py` - Client A-compatible OOXML renderer.
 - `core/python/cv_transpose_core/validate.py` - structural DOCX validation.
 - `core/python/cv_transpose_core/normalize.py` - DOCX normalization for equivalence tests.
 - `core/python/cv_transpose_core/transpose.py` - public pipeline implementation.
@@ -692,7 +692,7 @@ def test_extract_text_from_fixture_pdf(repo_root):
 
 
 def test_extract_text_from_docx_fixture(repo_root):
-    data = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    data = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
 
     text = extract_text_from_bytes(
         data,
@@ -863,25 +863,25 @@ from cv_transpose_core.manifest import ManifestError, validate_template_manifest
 from cv_transpose_core.types import BrandTokens
 
 
-def test_validate_template_manifest_accepts_scalian(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+def test_validate_template_manifest_accepts_fixture(repo_root):
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
 
     validated = validate_template_manifest(manifest)
 
     assert validated["version"] == "1.0"
-    assert validated["tenantKey"] == "direct:scalian-test"
+    assert validated["tenantKey"] == "direct:client-a-test"
 
 
 def test_validate_template_manifest_rejects_bad_version(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["version"] = "2.0"
 
     with pytest.raises(ManifestError, match="version"):
         validate_template_manifest(manifest)
 
 
-def test_manifest_to_contract_maps_scalian_rendering(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+def test_manifest_to_contract_maps_fixture_rendering(repo_root):
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
 
     contract = manifest_to_contract(manifest, brand)
@@ -896,11 +896,11 @@ def test_manifest_to_contract_maps_scalian_rendering(repo_root):
 
 
 def test_derive_output_name_matches_ts_pattern(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
     contract = manifest_to_contract(manifest, brand)
 
-    assert derive_output_name_from_contract(contract, "cv-001-junior-pm.pdf", "Jane Smith") == "Scalian_Profile_Jane_Smith.docx"
+    assert derive_output_name_from_contract(contract, "cv-001-junior-pm.pdf", "Jane Smith") == "ClientA_Profile_Jane_Smith.docx"
 ```
 
 - [ ] **Step 2: Run tests and verify missing modules**
@@ -1136,8 +1136,8 @@ from cv_transpose_core.validate import validate_docx_structure
 
 
 def test_render_docx_contains_profile_and_required_sections(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
     contract = manifest_to_contract(manifest, brand)
 
@@ -1152,8 +1152,8 @@ def test_render_docx_contains_profile_and_required_sections(repo_root, expected_
 
 
 def test_validate_docx_structure_finds_missing_sections(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
     contract = manifest_to_contract(manifest, brand)
     out = render_docx(base_docx, expected_profile, contract)
@@ -1376,7 +1376,7 @@ from cv_transpose_core.normalize import normalize_docx
 
 
 def test_normalize_docx_returns_document_and_binary_hashes(repo_root):
-    data = (repo_root / "core/golden/cv-001-junior-pm.scalian.docx").read_bytes()
+    data = (repo_root / "core/golden/cv-001-junior-pm.client-a.docx").read_bytes()
 
     normalized = normalize_docx(data)
 
@@ -1511,8 +1511,8 @@ class FakeLlm:
 
 @pytest.mark.asyncio
 async def test_transpose_returns_enriched_result(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = FakeLlm(expected_profile)
 
@@ -1533,7 +1533,7 @@ async def test_transpose_returns_enriched_result(repo_root, expected_profile):
     assert item.errors == []
     assert item.profile["name"] == "Jane Smith"
     assert item.output_docx[:4] == b"PK\x03\x04"
-    assert item.output_docx_name == "Scalian_Profile_Jane_Smith.docx"
+    assert item.output_docx_name == "ClientA_Profile_Jane_Smith.docx"
     assert item.usage.total_tokens == 30
     assert "TARGET: Acme" in llm.calls[0].user_prompt
     assert "cv-001-junior-pm.pdf" in llm.calls[0].user_prompt
@@ -1545,8 +1545,8 @@ async def test_transpose_captures_malformed_llm_json(repo_root, expected_profile
         async def complete(self, args):
             return {"text": "not json", "usage": {"inputTokens": 1, "outputTokens": 2}}
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     result = await transpose(
@@ -1790,10 +1790,10 @@ class FixtureLlm:
 
 @pytest.mark.asyncio
 async def test_python_output_matches_ts_golden_core_ooxml(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
-    golden = (repo_root / "core/golden/cv-001-junior-pm.scalian.docx").read_bytes()
+    golden = (repo_root / "core/golden/cv-001-junior-pm.client-a.docx").read_bytes()
 
     result = await transpose(
         TransposeInput(
@@ -1829,9 +1829,9 @@ make test-core-python
 
 Expected: FAIL on normalized OOXML equality, proving the current renderer is not yet at the scoped TS golden parity bar.
 
-- [ ] **Step 3: Tighten renderer to parity for Scalian fixture**
+- [ ] **Step 3: Tighten renderer to parity for Client A fixture**
 
-Modify `core/python/cv_transpose_core/render.py` by porting the TS Scalian path needed by this fixture. Use these exact source references:
+Modify `core/python/cv_transpose_core/render.py` by porting the TS Client A path needed by this fixture. Use these exact source references:
 
 - `core/typescript/src/template/render.ts::sectionHeader`
 - `core/typescript/src/template/render.ts::skillBullet`
@@ -1899,7 +1899,7 @@ Python port of `@cv-transpose/core` for marketplace runtimes.
 
 ## Current Scope
 
-- Mirrors `transpose()` v0.2 for the Scalian fixture path.
+- Mirrors `transpose()` v0.2 for the Client A fixture path.
 - Supports PDF and DOCX input.
 - Rejects legacy `.doc` as `unsupported_mime`.
 - Uses pure Python/package dependencies only: no LibreOffice, pandoc, pdftotext, shell commands, or network I/O inside the core.
