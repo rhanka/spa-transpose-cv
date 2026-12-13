@@ -10,7 +10,7 @@ Cette spec couvre :
 - le stockage S3 SCW
 - le chargement de thème et de template
 - l'auth admin DB-less
-- la migration de `scalian-cv.sent-tech.ca` vers `cv.sent-tech.ca/{slug}/`
+- la migration de `<legacy-client-host>` vers `cv.sent-tech.ca/{slug}/`
 
 Elle ne couvre pas en détail :
 - le contrat du template-agent
@@ -41,7 +41,7 @@ Slugs réservés :
 ### 2.2 Compatibilité legacy
 
 Compatibilité assurée par redirection :
-- `https://scalian-cv.sent-tech.ca` -> `https://cv.sent-tech.ca/scalian/`
+- `https://<legacy-client-host>` -> `https://cv.sent-tech.ca/client-a/`
 
 Ce n'est plus le mode nominal de résolution.
 
@@ -86,9 +86,9 @@ cv-transpose-config/
   tenants/_default/config.json
   tenants/_default/template.docx
   tenants/_default/theme.css
-  tenants/scalian/config.json
-  tenants/scalian/template.docx
-  tenants/scalian/theme.css
+  tenants/client-a/config.json
+  tenants/client-a/template.docx
+  tenants/client-a/theme.css
   tenants/{slug}/config.json
   tenants/{slug}/template.docx
   tenants/{slug}/theme.css
@@ -99,12 +99,12 @@ cv-transpose-config/
 
 ```json
 {
-  "slug": "scalian",
-  "displayName": "Scalian",
-  "routeBase": "/scalian/",
-  "brandUrl": "https://www.scalian.com",
-  "themeKey": "tenants/scalian/theme.css",
-  "templateKey": "tenants/scalian/template.docx",
+  "slug": "client-a",
+  "displayName": "Client A",
+  "routeBase": "/client-a/",
+  "brandUrl": "https://client-a.example",
+  "themeKey": "tenants/client-a/theme.css",
+  "templateKey": "tenants/client-a/template.docx",
   "templateContractVersion": "v1",
   "variant": "brand-accent",
   "active": true
@@ -115,9 +115,9 @@ cv-transpose-config/
 
 Migration retenue :
 - `_default`
-  - template neutre basé sur Scalian neutralisé
-- `scalian`
-  - template Scalian actuel
+  - template neutre basé sur Client A neutralisé
+- `client-a`
+  - template Client A actuel
 
 La migration initiale ne déplace pas d'autres historiques ni entités métier.
 
@@ -197,7 +197,7 @@ Principe retenu :
 
 À traiter côté exploitation :
 - création du CNAME canonique
-- mise en place de la redirection legacy `scalian-cv.sent-tech.ca`
+- mise en place de la redirection legacy `<legacy-client-host>`
 
 L'application n'a pas besoin d'un token Cloudflare large pour la suite.
 
@@ -228,7 +228,7 @@ Endpoints probables :
 
 1. Introduire le chargement de config tenant depuis S3
 2. Introduire le routing path-based
-3. Introduire `_default` et `scalian`
+3. Introduire `_default` et `client-a`
 4. Introduire la redirection legacy
 5. Introduire l'admin claim DB-less
 6. Introduire ensuite les tenants nouveaux
@@ -236,7 +236,7 @@ Endpoints probables :
 ## 11. Tests attendus
 
 - résolution correcte de `_default`
-- résolution correcte de `scalian`
+- résolution correcte de `client-a`
 - refus des slugs réservés
 - isolement des sessions par tenant
 - chargement thème/config S3 robuste
@@ -249,5 +249,5 @@ Endpoints probables :
 - niveau d'override autorisé au `root-admin`
 
 Décision actée :
-- `cgi` sera le premier nouveau tenant publié pour valider le flux de création/publication
-- `scalian` reste intégré comme référence de non-régression pendant cette montée en charge
+- `client-b` sera le premier nouveau tenant publié pour valider le flux de création/publication
+- `client-a` reste intégré comme référence de non-régression pendant cette montée en charge

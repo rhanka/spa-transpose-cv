@@ -1,13 +1,13 @@
-# SPEC — Scalian CV Transpose SPA
+# SPEC — Client A CV Transpose SPA
 
 > Version : 1.0 — 2026-03-23
 
 ## 1. Vision produit
 
-Application web interne permettant à un recruteur Scalian de :
+Application web interne permettant à un recruteur Client A de :
 1. Uploader un lot de CVs (PDF, DOCX, DOC)
 2. Fournir un **prompt d'orientation** (ex: "focus cloud/DevOps, anglais, consolider les postes >20 ans")
-3. Lancer la conversion parallèle vers le format Scalian
+3. Lancer la conversion parallèle vers le format Client A
 4. Télécharger les CVs convertis + un rapport de synthèse
 
 Le tout sans base de données, sans stockage objet externe, avec chiffrement côté serveur et purge automatique sous 48h (RGPD).
@@ -38,7 +38,7 @@ Le tout sans base de données, sans stockage objet externe, avec chiffrement cô
 │  ┌──────────────┐  ┌────────────────────────────────┐   │
 │  │ Session Mgr  │  │ Agent orchestrator             │   │
 │  │ (filesystem) │  │ N × Claude API en parallèle    │   │
-│  │ /data/:sid/  │  │ scalian_xml + docx_tools (TS)  │   │
+│  │ /data/:sid/  │  │ banded_xml + docx_tools (TS)  │   │
 │  └──────────────┘  └────────────────────────────────┘   │
 │                                                          │
 │  Purge cron : supprime /data/:sid/ si > 48h             │
@@ -55,7 +55,7 @@ Le tout sans base de données, sans stockage objet externe, avec chiffrement cô
       cv1.pdf.enc      # AES-256-GCM chiffré
       cv2.docx.enc
     outputs/
-      Scalian_Profile_Nom_EN.docx.enc
+      ClientA_Profile_Nom_EN.docx.enc
       batch_summary.md.enc
       batch_summary.docx.enc
     tmp/                # workspace éphémère (non chiffré, purgé dès fin de traitement)
@@ -109,7 +109,7 @@ const results = await Promise.allSettled(
 2. Extrait le texte (pdftotext / pandoc)
 3. Appelle Claude API avec le prompt système (règles CLAUDE.md) + le texte du CV + le prompt utilisateur
 4. Claude retourne un JSON structuré avec les données du CV mappées
-5. Le script génère le DOCX via `scalian-xml.ts` + `docx-tools.ts`
+5. Le script génère le DOCX via `banded-xml.ts` + `docx-tools.ts`
 6. Chiffre le résultat et le stocke
 
 **Modèle** : `claude-sonnet-5` (rapport coût/qualité optimal pour l'extraction)
@@ -119,7 +119,7 @@ const results = await Promise.allSettled(
 
 ### 6.1 Écran d'accueil / Upload
 
-- Header Scalian (logo, fond `#1D1148`)
+- Header Client A (logo, fond `#1D1148`)
 - Zone de drop / sélection de fichiers (PDF, DOCX, DOC)
 - Champ mot de passe de chiffrement (obligatoire)
 - Champ prompt d'orientation (textarea, optionnel)
@@ -140,7 +140,7 @@ const results = await Promise.allSettled(
 - Rapport de synthèse (batch_summary) affiché inline
 - Indicateur d'expiration ("Ces fichiers seront supprimés le JJ/MM à HH:MM")
 
-## 7. Design system — Scalian
+## 7. Design system — Client A
 
 ```css
 :root {
@@ -175,7 +175,7 @@ const results = await Promise.allSettled(
 | Frontend | SvelteKit 2 + Svelte 5, adapter-static, Tailwind CSS |
 | Backend | Hono + @hono/node-server, TypeScript |
 | Build | Vite (UI), esbuild (API) |
-| CV processing | scalian-xml.ts, docx-tools.ts (port existant) |
+| CV processing | banded-xml.ts, docx-tools.ts (port existant) |
 | Extraction texte | pdftotext (poppler-utils), pandoc |
 | LLM | @anthropic-ai/sdk (Claude claude-sonnet-5) |
 | Chiffrement | Node.js crypto (AES-256-GCM + PBKDF2) |
@@ -211,5 +211,5 @@ const results = await Promise.allSettled(
 - Authentification utilisateur (pas de login)
 - Multi-langue (UI en français uniquement)
 - Historique des conversions
-- Personnalisation du template Scalian
+- Personnalisation du template Client A
 - Gestion des erreurs Claude avec retry sophistiqué

@@ -9,8 +9,8 @@ chemin critique de ce plan.
 - Prod de reference: `release-v0.2.2`
 - `master` sert a integrer le travail courant, sans deploiement prod direct
 - Prod ne bouge que via tag `release-v*`
-- Scalian est considere stable pour cette phase
-- Le realignement renderer generique / sortie de `scalian-xml` est reporte
+- Client A est considere stable pour cette phase
+- Le realignement renderer generique / sortie de `banded-xml` est reporte
   apres les marketplaces
 
 ## References de cadrage
@@ -26,7 +26,7 @@ chemin critique de ce plan.
 - [x] `core-v0.2.0` et pipeline `transpose()` integre cote API
 - [x] `release-v0.2.2` deployee en prod
 - [x] Gating CI/CD: prod uniquement via tags de release
-- [x] Scalian prod, redirect legacy et wording corriges
+- [x] Client A prod, redirect legacy et wording corriges
 
 ## P1.2 — Python core pour runtimes marketplace
 
@@ -38,7 +38,7 @@ Constat repo:
 - [x] API publique Python `transpose(...)`
 - [x] extraction PDF/DOCX pure Python
 - [x] rendu DOCX / validation structurelle
-- [x] tests Python unitaires + equivalence TS/Python sur fixture Scalian
+- [x] tests Python unitaires + equivalence TS/Python sur fixture Client A
 - [x] target Docker `make test-core-python`
 - [x] parite harness extraction JSON:
   - [x] `response_format="json"`
@@ -46,14 +46,14 @@ Constat repo:
   - [x] `max_tokens` configurable
   - [x] `max_parse_retries` configurable
   - [x] retry parse JSON avec prompt de rattrapage
-  - [x] `TemplateAssets.renderer` accepte `generic|legacy-scalian`
+  - [x] `TemplateAssets.renderer` accepte `generic|legacy-banded`
 
 Reste a fermer avant de considerer P1.2 comme bouclee:
 
 - [x] aligner le plumbing `validate-page1` vs TS (`warnings`, `validation_passed`, retries, feedback prompt)
 - [x] realigner le fail-soft sur `base_docx` illisible (per-file au lieu d'une exception top-level)
 - [x] arbitrer le contrat `.doc` (`application/msword`) cote Python marketplace
-- [x] etendre l'equivalence au-dela du golden Scalian unique (retries, callbacks, erreurs)
+- [x] etendre l'equivalence au-dela du golden Client A unique (retries, callbacks, erreurs)
 - [x] qualifier proprement la consommation du port Python par les wrappers marketplace
 - [x] figer ce qui est explicitement hors scope P1.2 pour eviter les glissements
   - detector page-1 concret en Python reste un no-op pur; une heuristique sandbox-safe ne sera ajoutee que si un besoin marketplace reel l'impose
@@ -139,8 +139,8 @@ Fondations deja presentes dans le repo:
 
 ## Hors plan courant
 
-- realignement renderer generique sans `scalian-xml`
-- nouvelle passe UAT web/Scalian
+- realignement renderer generique sans `banded-xml`
+- nouvelle passe UAT web/Client A
 - certification Phase 2 (M365 Certification, Gemini Enterprise Partner)
 - billing / transactable marketplace
 

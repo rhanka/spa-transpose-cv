@@ -11,7 +11,7 @@ transpose pipeline inside Python-only runtimes without calling Sent Tech
 compute for CV content.
 
 The initial P1.2 scope mirrors the TypeScript `transpose()` v0.2 public
-contract for the existing Scalian fixture and compares Python output against
+contract for the existing Client A fixture and compares Python output against
 the current TypeScript golden.
 
 ## Scope
@@ -29,7 +29,7 @@ Supported in P1.2:
 - DOCX rendering in memory from `base.docx` using Python stdlib `zipfile`
   plus XML tooling.
 - Structural validation that required manifest section labels are present.
-- Equivalence tests on `cv-001-junior-pm` + Scalian template.
+- Equivalence tests on `cv-001-junior-pm` + Client A template.
 
 Runtime dependencies are pure-Python or Python-package dependencies only:
 `pypdf` for PDF text extraction, `lxml` for XML parsing/serialization, and
@@ -88,7 +88,7 @@ The renderer starts narrow:
 
 - Preserve the input DOCX package entries from `base.docx`.
 - Replace `word/document.xml` with generated OOXML equivalent to the TS
-  Scalian/contract path for the existing fixture.
+  Client A/contract path for the existing fixture.
 - Update `word/header2.xml` or `word/header1.xml` when present, matching the
   TS header field semantics.
 - Keep deterministic XML serialization where possible so normalization can
@@ -116,7 +116,7 @@ approximation is specified.
 Add Python tests under `core/python/tests/`:
 
 - prompt assembly loads the same markdown sections as TS;
-- manifest bridge accepts the Scalian fixture manifest;
+- manifest bridge accepts the Client A fixture manifest;
 - DOCX text extraction reads generated/fixture DOCX text;
 - `transpose()` with a fake LLM using
   `core/fixtures/cv-001-junior-pm.expected-extraction.json` returns a DOCX

@@ -778,7 +778,7 @@ git commit -m "feat(core-python): add gemini adk local runner factory"
 - Modify: `core/python/cv_transpose_marketplace/gemini_adk/__main__.py`
 - Create: `core/python/tests/test_marketplace_gemini_adk_cli.py`
 
-The existing `__main__.py` runs an offline demo with `FakeLlm` and the Scalian fixture. That demo is removed — the integration test in Task 6 supersedes it, and the offline tool exercise is already covered by existing unit tests on `transpose_cvs_payload`.
+The existing `__main__.py` runs an offline demo with `FakeLlm` and the Client A fixture. That demo is removed — the integration test in Task 6 supersedes it, and the offline tool exercise is already covered by existing unit tests on `transpose_cvs_payload`.
 
 The new CLI is one-shot: it reads claims JSON, file specifications, optional user prompt, resolves a `ModelConfig` from env + override, builds the agent, runs one invocation, prints the resulting JSON to stdout. Exit codes: `0` success, `2` `MarketplaceInputError` (JSON on stdout), `1` unexpected (traceback on stderr).
 

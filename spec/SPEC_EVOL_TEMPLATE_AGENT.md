@@ -5,7 +5,7 @@
 
 ## 1. Objectif
 
-Faire évoluer le moteur actuel, centré sur `scalian-xml.ts`, vers un système piloté par contrat de template afin de :
+Faire évoluer le moteur actuel, centré sur `banded-xml.ts`, vers un système piloté par contrat de template afin de :
 
 - supporter plusieurs sociétés de conseil
 - produire un template neutre ATS-first
@@ -14,7 +14,7 @@ Faire évoluer le moteur actuel, centré sur `scalian-xml.ts`, vers un système 
 
 ## 2. Constat sur les deux références disponibles
 
-### 2.1 Scalian
+### 2.1 Client A
 
 Points forts observés :
 - header très compact
@@ -23,10 +23,10 @@ Points forts observés :
 
 Limites :
 - branding visible dans le footer
-- logique de rendu hardcodée dans `scalian-xml.ts`
+- logique de rendu hardcodée dans `banded-xml.ts`
 - pas de contrat explicite séparant structure cible et moteur de rendu
 
-### 2.2 CGI
+### 2.2 Client B
 
 Constats OOXML extraits :
 - palette de marque rouge, `accent1 = #E31937`
@@ -35,7 +35,7 @@ Constats OOXML extraits :
 - structure de CV exécutif mono-colonne, très narrative, riche en blocs d'expérience
 
 Valeur produit :
-- bonne référence pour un style consulting senior moins mécanique que Scalian
+- bonne référence pour un style consulting senior moins mécanique que Client A
 - utile pour enrichir un format neutre commun
 
 ## 3. Template neutre commun visé
@@ -96,7 +96,7 @@ Inspirations croisées :
 
 ### 4.2 `consulting-classic`
 
-- synthèse Scalian + CGI
+- synthèse Client A + Client B
 - header exécutif compact
 - profil narratif plus riche
 - rythme de sections équilibré
@@ -204,7 +204,7 @@ Phase 1 :
 ## 8. Impacts code attendus
 
 Refactors attendus :
-- `scalian-xml.ts` -> moteur paramétrique ou nouveau `template-xml.ts`
+- `banded-xml.ts` -> moteur paramétrique ou nouveau `template-xml.ts`
 - séparation claire entre :
   - contrat de template
   - tokens de thème
@@ -213,8 +213,8 @@ Refactors attendus :
 
 ## 9. Tests attendus
 
-- contrat produit valide sur Scalian
-- contrat produit valide sur CGI neutralisé
+- contrat produit valide sur Client A
+- contrat produit valide sur Client B neutralisé
 - rendu final sans marque parasite sur `_default`
 - mêmes données CV rendables sur plusieurs variantes
 - QA automatique détectant :

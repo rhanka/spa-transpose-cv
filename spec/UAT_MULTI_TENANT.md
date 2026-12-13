@@ -19,7 +19,7 @@ Par défaut, le smoke utilise :
 - UI locale : `http://localhost:5175`
 - console MinIO : `http://localhost:9001`
 - interface Maildev : `http://localhost:1081`
-- document d'entrée : `api/templates/references/cgi_source_example_fictional.docx`
+- document d'entrée : `core/fixtures/cv-001-junior-pm.pdf` (CV fictif)
 - mot de passe de session : `smoke-pass`
 
 Bootstrap stockage local :
@@ -67,17 +67,17 @@ make admin-hash PASSWORD='change-me'
 - le changement de template n'apparaît pas sur la page de session
 - aucun champ `Entreprise cible` n'est visible
 
-### `scalian`
+### `client-a`
 
-- le favicon affiché est spécifique à Scalian
+- le favicon affiché est spécifique à Client A
 - le header et le hero utilisent un fond plein cohérent avec la marque
-- le branding Scalian reste inchangé hors shell/favicons
+- le branding Client A reste inchangé hors shell/favicons
 - aucune bibliothèque de templates n'est affichée
 
-### `cgi`
+### `client-b`
 
-- `/cgi/` n'est pas publié en local par défaut
-- `GET /api/tenants/cgi/config` retourne `404`
+- `/client-b/` n'est pas publié en local par défaut
+- `GET /api/tenants/client-b/config` retourne `404`
 
 ## Smoketests utiles
 
@@ -98,15 +98,15 @@ make uat-tenant TENANT=_default TEMPLATE_VARIANT=professional-compact
 Pré-requis :
 
 - secrets admin présents en environnement (`ADMIN_PASSWORD_HASH`, `ADMIN_PASSWORD_SALT`, `ADMIN_SEED_SECRET`)
-- exemple CGI fictif disponible dans `api/templates/references/`
+- exemple Client B fictif disponible dans `api/templates/references/`
 
 Cas nominal OTP :
 
-1. `POST /api/admin/claims/request-otp` avec `companyUrl=https://www.cgi.com` et `corporateEmail=admin@cgi.com`
+1. `POST /api/admin/claims/request-otp` avec `companyUrl=https://client-b.example` et `corporateEmail=admin@client-b.example`
 2. récupérer le code local via Maildev ou le champ `devOtp` en environnement de développement
 3. `POST /api/admin/tenants` avec `challengeId + otp + templateFile`
-4. vérifier la réponse `201` avec `active=false` et `templateProfile=cgi`
-5. vérifier que `GET /api/tenants/cgi/config` retourne `404` tant que le brouillon n'est pas publié
+4. vérifier la réponse `201` avec `active=false` et `templateProfile=client-b`
+5. vérifier que `GET /api/tenants/client-b/config` retourne `404` tant que le brouillon n'est pas publié
 
 Cas nominal admin racine :
 
@@ -121,5 +121,5 @@ Date : `2026-04-11`
 Résultats :
 
 - `_default` : OK via `make uat-localhost`
-- `scalian` : OK via `make uat-localhost`
+- `client-a` : OK via `make uat-localhost`
 - builder admin : OK en validation manuelle avec secrets temporaires, puis reset de la stack locale à l'état nominal

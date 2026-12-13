@@ -343,14 +343,14 @@ core/
 ├── golden/
 │   ├── cv-001-junior-pm.celestial.docx
 │   ├── cv-001-junior-pm.celestial.png      # rendu LibreOffice page 1
-│   ├── cv-001-junior-pm.scalian.docx
-│   ├── cv-001-junior-pm.scalian.png
+│   ├── cv-001-junior-pm.client-a.docx
+│   ├── cv-001-junior-pm.client-a.png
 │   └── ...                                  # un golden par (cv, template-key)
 └── templates-test/
     ├── celestial/manifest.json
     ├── celestial/base.docx
-    ├── scalian/manifest.json
-    └── scalian/base.docx
+    ├── client-a/manifest.json
+    └── client-a/base.docx
 ```
 
 ### 4.2 Format des fichiers
