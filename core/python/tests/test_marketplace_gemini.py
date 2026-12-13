@@ -20,8 +20,8 @@ class FakeLlm:
 
 @pytest.mark.asyncio
 async def test_run_gemini_transpose_derives_gws_tenant_and_returns_docx(repo_root, expected_profile) -> None:
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     captured: dict[str, object] = {}
 
@@ -44,7 +44,7 @@ async def test_run_gemini_transpose_derives_gws_tenant_and_returns_docx(repo_roo
 
     assert result.tenant_key == "gws:example.com"
     assert result.artifact is not None
-    assert result.artifact.name == "Scalian_Profile_Jane_Smith.docx"
+    assert result.artifact.name == "ClientA_Profile_Jane_Smith.docx"
     assert result.artifact.mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert captured["assets_kwargs"] == {
         "base_url": "https://cv-api.sent-tech.ca",
@@ -56,8 +56,8 @@ async def test_run_gemini_transpose_derives_gws_tenant_and_returns_docx(repo_roo
 
 @pytest.mark.asyncio
 async def test_run_gemini_transpose_passes_user_prompt_override(repo_root, expected_profile) -> None:
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     seen_prompt: list[str | None] = []
 

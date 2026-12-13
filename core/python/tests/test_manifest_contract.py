@@ -7,17 +7,17 @@ from cv_transpose_core.manifest import ManifestError, validate_template_manifest
 from cv_transpose_core.types import BrandTokens
 
 
-def test_validate_template_manifest_accepts_scalian(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+def test_validate_template_manifest_accepts_fixture(repo_root):
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
 
     validated = validate_template_manifest(manifest)
 
     assert validated["version"] == "1.0"
-    assert validated["tenantKey"] == "direct:scalian-test"
+    assert validated["tenantKey"] == "direct:client-a-test"
 
 
 def test_validate_template_manifest_rejects_bad_version(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["version"] = "2.0"
 
     with pytest.raises(ManifestError, match="version"):
@@ -33,7 +33,7 @@ def test_validate_template_manifest_rejects_bad_version(repo_root):
     ],
 )
 def test_validate_template_manifest_rejects_invalid_rendering_enums(repo_root, key, value):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["rendering"][key] = value
 
     with pytest.raises(ManifestError, match=key):
@@ -41,7 +41,7 @@ def test_validate_template_manifest_rejects_invalid_rendering_enums(repo_root, k
 
 
 def test_validate_template_manifest_rejects_invalid_rendering_color(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["rendering"]["colors"]["accent"] = "red"
 
     with pytest.raises(ManifestError, match="rendering.colors.accent"):
@@ -49,7 +49,7 @@ def test_validate_template_manifest_rejects_invalid_rendering_color(repo_root):
 
 
 def test_validate_template_manifest_rejects_unknown_rendering_property(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["rendering"]["unknown"] = "value"
 
     with pytest.raises(ManifestError, match="rendering.unknown"):
@@ -57,7 +57,7 @@ def test_validate_template_manifest_rejects_unknown_rendering_property(repo_root
 
 
 def test_validate_template_manifest_accepts_section_label_overrides(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["rendering"]["sectionLabelOverrides"] = {
         "technicalSkills": "SKILLS",
         "experience": "EXPERIENCE",
@@ -82,7 +82,7 @@ def test_validate_template_manifest_accepts_section_label_overrides(repo_root):
 def test_validate_template_manifest_rejects_invalid_section_label_overrides(
     repo_root, section_label_overrides
 ):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["rendering"]["sectionLabelOverrides"] = section_label_overrides
 
     with pytest.raises(ManifestError, match="rendering.sectionLabelOverrides"):
@@ -97,7 +97,7 @@ def test_validate_template_manifest_rejects_invalid_section_label_overrides(
     ],
 )
 def test_validate_template_manifest_rejects_invalid_rendering_token_values(repo_root, group, key, value):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["rendering"][group][key] = value
 
     with pytest.raises(ManifestError, match=f"rendering.{group}.{key}"):
@@ -106,7 +106,7 @@ def test_validate_template_manifest_rejects_invalid_rendering_token_values(repo_
 
 @pytest.mark.parametrize("max_chars", [0, "40"])
 def test_validate_template_manifest_rejects_invalid_header_slot_max_chars(repo_root, max_chars):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["header"]["titleLine1Slot"]["maxChars"] = max_chars
 
     with pytest.raises(ManifestError, match="header.titleLine1Slot.maxChars"):
@@ -114,7 +114,7 @@ def test_validate_template_manifest_rejects_invalid_header_slot_max_chars(repo_r
 
 
 def test_validate_template_manifest_rejects_overlong_section_label(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["sections"][0]["label"] = "X" * 81
 
     with pytest.raises(ManifestError, match="sections.0.label"):
@@ -122,7 +122,7 @@ def test_validate_template_manifest_rejects_overlong_section_label(repo_root):
 
 
 def test_validate_template_manifest_rejects_invalid_section_max_items(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["sections"][0]["maxItems"] = 0
 
     with pytest.raises(ManifestError, match="sections.0.maxItems"):
@@ -133,7 +133,7 @@ def test_validate_template_manifest_rejects_invalid_section_max_items(repo_root)
 def test_validate_template_manifest_rejects_invalid_section_anchor_paragraph_index(
     repo_root, anchor_paragraph_index
 ):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["sections"][0]["anchorParagraphIndex"] = anchor_paragraph_index
 
     with pytest.raises(ManifestError, match="sections.0.anchorParagraphIndex"):
@@ -141,15 +141,15 @@ def test_validate_template_manifest_rejects_invalid_section_anchor_paragraph_ind
 
 
 def test_validate_template_manifest_rejects_invalid_section_item_template_ref(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["sections"][0]["itemTemplateRef"] = 42
 
     with pytest.raises(ManifestError, match="sections.0.itemTemplateRef"):
         validate_template_manifest(manifest)
 
 
-def test_manifest_to_contract_maps_scalian_rendering(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+def test_manifest_to_contract_maps_fixture_rendering(repo_root):
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
 
     contract = manifest_to_contract(manifest, brand)
@@ -164,15 +164,15 @@ def test_manifest_to_contract_maps_scalian_rendering(repo_root):
 
 
 def test_derive_output_name_matches_ts_pattern(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
     contract = manifest_to_contract(manifest, brand)
 
-    assert derive_output_name_from_contract(contract, "cv-001-junior-pm.pdf", "Jane Smith") == "Scalian_Profile_Jane_Smith.docx"
+    assert derive_output_name_from_contract(contract, "cv-001-junior-pm.pdf", "Jane Smith") == "ClientA_Profile_Jane_Smith.docx"
 
 
 def test_derive_output_name_matches_ts_leading_whitespace_first_name_fallback(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     manifest["naming"] = "Profile_{firstName}.docx"
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
     contract = manifest_to_contract(manifest, brand)

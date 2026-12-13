@@ -8,7 +8,7 @@ claims, backoffice asset loading).
 
 ## Current Scope
 
-- Mirrors `transpose()` v0.2 for the Scalian fixture path.
+- Mirrors `transpose()` v0.2 for the banded fixture path.
 - Supports PDF and DOCX input.
 - Marketplace wrappers reject legacy `.doc` early with a structured input error.
 - Uses pure Python/package dependencies only: no LibreOffice, pandoc, pdftotext, shell commands, or network I/O inside the core.

@@ -29,8 +29,8 @@ class FakeLlm:
 
 @pytest.mark.asyncio
 async def test_transpose_returns_enriched_result(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = FakeLlm(expected_profile)
 
@@ -58,7 +58,7 @@ async def test_transpose_returns_enriched_result(repo_root, expected_profile):
     assert item.errors == []
     assert item.profile["name"] == "Jane Smith"
     assert item.output_docx[:4] == b"PK\x03\x04"
-    assert item.output_docx_name == "Scalian_Profile_Jane_Smith.docx"
+    assert item.output_docx_name == "ClientA_Profile_Jane_Smith.docx"
     assert item.usage.total_tokens == 30
     assert "TARGET: Acme" in llm.calls[0]["user_prompt"]
     assert "cv-001-junior-pm.pdf" in llm.calls[0]["user_prompt"]
@@ -79,8 +79,8 @@ async def test_transpose_captures_malformed_llm_json(repo_root, expected_profile
             self.calls += 1
             return {"text": "not json", "usage": {"inputTokens": 1, "outputTokens": 2}}
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = BadLlm()
 
@@ -116,8 +116,8 @@ async def test_transpose_retries_invalid_json_once_by_default(repo_root, expecte
                 return {"text": "not json", "usage": {"inputTokens": 1, "outputTokens": 2}}
             return {"text": json.dumps(expected_profile), "usage": {"inputTokens": 3, "outputTokens": 4}}
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = RetryLlm()
 
@@ -154,8 +154,8 @@ async def test_transpose_honors_extraction_overrides_for_max_tokens_and_parse_re
                 return {"text": "not json", "usage": {"inputTokens": 1, "outputTokens": 1}}
             return {"text": json.dumps(expected_profile), "usage": {"inputTokens": 2, "outputTokens": 2}}
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = RetryLlm()
 
@@ -204,8 +204,8 @@ async def test_transpose_retries_on_page1_warnings(repo_root, expected_profile, 
 
     monkeypatch.setattr(transpose_module, "validate_page1", fake_validate_page1)
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = WarningLlm()
 
@@ -248,8 +248,8 @@ async def test_transpose_marks_validation_failed_when_page1_warnings_persist(rep
 
     monkeypatch.setattr(transpose_module, "validate_page1", fake_validate_page1)
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = WarningLlm()
 
@@ -277,8 +277,8 @@ async def test_transpose_marks_validation_failed_when_page1_warnings_persist(rep
 
 @pytest.mark.asyncio
 async def test_transpose_accepts_renderer_override(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = FakeLlm(expected_profile)
 
@@ -314,8 +314,8 @@ async def test_transpose_emits_stream_callbacks(repo_root, expected_profile):
     thinking = []
     content = []
     parsed_keys = []
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     result = await transpose(
@@ -358,8 +358,8 @@ async def test_failed_transpose_profiles_have_isolated_fallback_lists(repo_root)
         async def complete(self, **kwargs):
             return {"text": "not json", "usage": {"inputTokens": 1, "outputTokens": 2}}
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     result = await transpose(
@@ -393,7 +393,7 @@ async def test_transpose_captures_unreadable_base_docx_per_file(repo_root, expec
             self.calls += 1
             return LlmCompleteResult(text=json.dumps(expected_profile), usage=None)
 
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = RecordingLlm()
 
