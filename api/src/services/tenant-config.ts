@@ -44,6 +44,8 @@ const tenantIdentitySchema = z.object({
 }).optional();
 const tenantBrandingSchema = z.object({
   logoPath: z.string().trim().min(1).optional(),
+  /** Storage key of the tenant logo, served by GET /api/tenants/:slug/logo. */
+  logoKey: z.string().trim().min(1).optional(),
   faviconPath: z.string().trim().min(1).optional(),
   subtitle: z.string().trim().min(1).optional(),
   heroBackground: z.string().trim().min(1).optional(),

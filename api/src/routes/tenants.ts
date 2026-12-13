@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { logger } from '../config/logger.js';
-import { getTenantConfig, TenantConfigError } from '../services/tenant-config.js';
+import { getTenantConfig, readStorageObjectBuffer, TenantConfigError } from '../services/tenant-config.js';
 
 export const tenantRoutes = new Hono();
 
@@ -46,6 +46,50 @@ tenantRoutes.get('/:slug/config', async (c) => {
     return c.json(config);
   } catch (error) {
     const response = handleTenantError(error, 'Failed to load tenant config from route slug');
+    return c.json(response.body, response.status);
+  }
+});
+
+const LOGO_CONTENT_TYPES: Record<string, string> = {
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+};
+
+/**
+ * Content type of a tenant logo key, or null when the key is not an image
+ * stored under the tenant's own prefix. The prefix check stops a tenant
+ * config from pointing the public logo route at another object.
+ */
+export function tenantLogoContentType(slug: string, logoKey: string): string | null {
+  const prefix = `tenants/${slug}/`;
+  if (!logoKey.startsWith(prefix) || logoKey.includes('..')) return null;
+  const extension = logoKey.slice(logoKey.lastIndexOf('.') + 1).toLowerCase();
+  return LOGO_CONTENT_TYPES[extension] ?? null;
+}
+
+tenantRoutes.get('/:slug/logo', async (c) => {
+  try {
+    const config = await getTenantConfig({ explicitSlug: c.req.param('slug') });
+    const logoKey = config.branding?.logoKey;
+    const contentType = logoKey ? tenantLogoContentType(config.slug, logoKey) : null;
+    if (!logoKey || !contentType) {
+      return c.json({ error: 'Tenant logo not found', code: 'tenant_logo_not_found' }, 404);
+    }
+    const bytes = await readStorageObjectBuffer(logoKey);
+    return new Response(new Uint8Array(bytes), {
+      status: 200,
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+      },
+    });
+  } catch (error) {
+    const response = handleTenantError(error, 'Failed to load tenant logo');
     return c.json(response.body, response.status);
   }
 });
