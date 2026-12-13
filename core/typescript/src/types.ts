@@ -52,7 +52,7 @@ export interface TemplateAssets {
   renderer?: TemplateRenderer;
 }
 
-export type TemplateRenderer = 'generic' | 'legacy-scalian';
+export type TemplateRenderer = 'generic' | 'legacy-banded';
 
 import type { LlmProvider } from './llm.js';
 import type { CvData } from './cv/profile.js';

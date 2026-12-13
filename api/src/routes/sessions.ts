@@ -72,7 +72,7 @@ sessionRoutes.post('/', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const parsed = z.object({
     password: z.string().min(1),
-    renderer: z.enum(['generic', 'legacy-scalian']).optional(),
+    renderer: z.enum(['generic', 'legacy-banded']).optional(),
   }).safeParse(body);
   if (!parsed.success) return c.json({ error: 'Password is required' }, 400);
 

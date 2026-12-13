@@ -120,7 +120,7 @@ export interface TenantMarketplacePublicationsResponse {
 
 export type TenantMarketplaceAssetName = 'manifest' | 'base.docx' | 'brand';
 
-export type TemplateRenderer = 'generic' | 'legacy-scalian';
+export type TemplateRenderer = 'generic' | 'legacy-banded';
 
 function getSessionApiBase(tenantSlug = DEFAULT_TENANT_SLUG): string {
   return tenantSlug === DEFAULT_TENANT_SLUG

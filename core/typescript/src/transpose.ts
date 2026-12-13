@@ -241,7 +241,7 @@ async function renderDocxFromContract(params: {
     const documentXmlPath = join(unpackDir, 'word', 'document.xml');
     const xmlHeader = await getXmlHeader(documentXmlPath);
     const escaped = escapeCvData(params.data);
-    const documentXml = params.renderer === 'legacy-scalian'
+    const documentXml = params.renderer === 'legacy-banded'
       ? buildLegacyScalianDocumentXml(escaped, params.contract, xmlHeader)
       : buildTemplateDocumentXml(escaped, params.contract, xmlHeader);
     await writeFile(documentXmlPath, documentXml, 'utf-8');
@@ -253,7 +253,7 @@ async function renderDocxFromContract(params: {
     for (const headerName of ['header2.xml', 'header1.xml']) {
       const headerPath = join(unpackDir, 'word', headerName);
       try {
-        if (params.renderer === 'legacy-scalian') {
+        if (params.renderer === 'legacy-banded') {
           const headerXml = await readFile(headerPath, 'utf-8');
           await writeFile(headerPath, buildLegacyScalianHeaderXml(headerXml, {
             name: escaped.name,

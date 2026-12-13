@@ -12,6 +12,7 @@
   "templateKey": "tenants/scalian/template.docx",
   "templateContractVersion": "v1",
   "variant": "ats-core",
+  "renderer": "legacy-banded",
   "active": true,
   "theme": {
     "primaryColor": "#4B2882",

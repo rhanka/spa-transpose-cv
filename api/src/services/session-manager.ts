@@ -71,7 +71,7 @@ function normalizeSessionTenant(input?: string): string {
 }
 
 function normalizeSessionRenderer(input?: string): TemplateRenderer | undefined {
-  return input === 'generic' || input === 'legacy-scalian' ? input : undefined;
+  return input === 'generic' || input === 'legacy-banded' ? input : undefined;
 }
 
 function hydrateSessionMeta(meta: StoredSessionMeta): SessionMeta {
