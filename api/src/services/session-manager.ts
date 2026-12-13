@@ -1,4 +1,5 @@
-import { mkdir, readdir, readFile, writeFile, rm, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile, rename, rm, stat } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { env } from '../config/env.js';
 import { generateSessionId, generateSalt, deriveKey, encrypt, decrypt } from './crypto.js';
@@ -124,8 +125,18 @@ export async function getMeta(id: string): Promise<SessionMeta | null> {
   }
 }
 
+// Write to a sibling temp file then rename, so a concurrent reader never sees
+// a truncated meta.json (rename is atomic within one directory).
 export async function writeMeta(meta: SessionMeta): Promise<void> {
-  await writeFile(metaPath(meta.id), JSON.stringify(meta, null, 2));
+  const target = metaPath(meta.id);
+  const temp = `${target}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, JSON.stringify(meta, null, 2));
+    await rename(temp, target);
+  } catch (error) {
+    await rm(temp, { force: true });
+    throw error;
+  }
 }
 
 export async function updateStatus(id: string, status: SessionStatus): Promise<void> {
