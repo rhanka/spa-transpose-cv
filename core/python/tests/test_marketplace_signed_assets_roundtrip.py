@@ -58,8 +58,8 @@ class LocalAssetsServer:
 
 
 def _start_assets_server(repo_root, expected_tenant_key: str) -> LocalAssetsServer:
-    manifest_bytes = (repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_bytes()
-    base_docx_bytes = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest_bytes = (repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_bytes()
+    base_docx_bytes = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     brand_bytes = json.dumps(
         {
             "primary": "#0F2137",

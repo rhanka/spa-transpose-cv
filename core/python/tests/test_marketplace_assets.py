@@ -33,8 +33,8 @@ class FakeHttpResponse:
 
 
 def test_fetch_template_assets_loads_manifest_docx_and_brand(repo_root) -> None:
-    manifest = (repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_bytes()
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = (repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_bytes()
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     brand = json.dumps(
         {
             "primary": "#0F2137",
@@ -62,18 +62,18 @@ def test_fetch_template_assets_loads_manifest_docx_and_brand(repo_root) -> None:
 
     assets = fetch_template_assets(
         base_url="https://cv-api.sent-tech.ca",
-        tenant_key="direct:scalian",
+        tenant_key="direct:client-a",
         bearer_token="signed.jwt.token",
         urlopen=fake_urlopen,
     )
 
-    assert assets.manifest["tenantKey"] == "direct:scalian-test"
+    assert assets.manifest["tenantKey"] == "direct:client-a-test"
     assert assets.base_docx[:4] == b"PK\x03\x04"
     assert assets.brand.font_family == "Lato"
     assert seen_urls == [
-        "https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/manifest",
-        "https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/base.docx",
-        "https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/brand",
+        "https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/manifest",
+        "https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/base.docx",
+        "https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/brand",
     ]
     assert seen_auth == ["Bearer signed.jwt.token"] * 3
 
@@ -104,7 +104,7 @@ def test_fetch_template_assets_raises_invalid_jwt_error_on_401_with_reason() -> 
     with pytest.raises(InvalidJwtError, match="tk_mismatch") as exc_info:
         fetch_template_assets(
             base_url="https://cv-api.sent-tech.ca",
-            tenant_key="direct:scalian",
+            tenant_key="direct:client-a",
             bearer_token="signed.jwt.token",
             urlopen=fake_urlopen,
         )
@@ -125,7 +125,7 @@ def test_fetch_template_assets_raises_invalid_jwt_error_without_reason_on_non_js
     with pytest.raises(InvalidJwtError, match="manifest") as exc_info:
         fetch_template_assets(
             base_url="https://cv-api.sent-tech.ca",
-            tenant_key="direct:scalian",
+            tenant_key="direct:client-a",
             bearer_token="signed.jwt.token",
             urlopen=fake_urlopen,
         )
@@ -134,8 +134,8 @@ def test_fetch_template_assets_raises_invalid_jwt_error_without_reason_on_non_js
 
 
 def test_fetch_template_assets_uses_short_lived_cache(repo_root) -> None:
-    manifest = (repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_bytes()
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = (repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_bytes()
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     brand = json.dumps(
         {
             "primary": "#0F2137",
@@ -193,5 +193,5 @@ def test_fetch_template_assets_uses_short_lived_cache(repo_root) -> None:
         urlopen=fake_urlopen,
     )
 
-    assert third.manifest["tenantKey"] == "direct:scalian-test"
+    assert third.manifest["tenantKey"] == "direct:client-a-test"
     assert len(calls) == 6

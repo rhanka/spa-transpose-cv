@@ -29,15 +29,15 @@ def _document_xml(paragraphs: list[str]) -> str:
 """
 
 
-def _scalian_contract(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
+def _banded_contract(repo_root):
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
     brand = BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato")
     return manifest_to_contract(manifest, brand)
 
 
 def test_render_docx_contains_profile_and_required_sections(repo_root, expected_profile):
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
-    contract = _scalian_contract(repo_root)
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
+    contract = _banded_contract(repo_root)
 
     out = render_docx(base_docx, expected_profile, contract)
     text = extract_text_from_docx_bytes(out)
@@ -50,8 +50,8 @@ def test_render_docx_contains_profile_and_required_sections(repo_root, expected_
 
 
 def test_validate_docx_structure_finds_missing_sections(repo_root, expected_profile):
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
-    contract = _scalian_contract(repo_root)
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
+    contract = _banded_contract(repo_root)
     out = render_docx(base_docx, expected_profile, contract)
 
     result = validate_docx_structure(out, ["TECHNICAL SKILLS", "NEVER_PRESENT"])
@@ -61,8 +61,8 @@ def test_validate_docx_structure_finds_missing_sections(repo_root, expected_prof
 
 
 def test_render_docx_writes_valid_header_part_root(repo_root, expected_profile):
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
-    contract = _scalian_contract(repo_root)
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
+    contract = _banded_contract(repo_root)
 
     out = render_docx(base_docx, expected_profile, contract)
 
@@ -72,7 +72,7 @@ def test_render_docx_writes_valid_header_part_root(repo_root, expected_profile):
 
 
 def test_render_docx_does_not_add_orphan_header_part(repo_root, expected_profile):
-    contract = _scalian_contract(repo_root)
+    contract = _banded_contract(repo_root)
     base_docx = _minimal_docx(_document_xml(["Template body"]))
 
     out = render_docx(base_docx, expected_profile, contract)
@@ -82,8 +82,8 @@ def test_render_docx_does_not_add_orphan_header_part(repo_root, expected_profile
 
 
 def test_render_docx_removes_xml_invalid_control_characters(repo_root, expected_profile):
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
-    contract = _scalian_contract(repo_root)
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
+    contract = _banded_contract(repo_root)
     profile = deepcopy(expected_profile)
     profile["name"] = "Jane\x08 Smith"
 

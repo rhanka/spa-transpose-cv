@@ -54,8 +54,8 @@ def make_warning_result() -> TransposedCv:
 
 @pytest.mark.asyncio
 async def test_run_copilot_transpose_returns_single_docx_attachment(repo_root, expected_profile) -> None:
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     captured: dict[str, object] = {}
 
@@ -90,7 +90,7 @@ async def test_run_copilot_transpose_returns_single_docx_attachment(repo_root, e
         "cache_ttl_seconds": 0,
     }
     assert len(result.attachments) == 1
-    assert result.attachments[0].name == "Scalian_Profile_Jane_Smith.docx"
+    assert result.attachments[0].name == "ClientA_Profile_Jane_Smith.docx"
     assert result.attachments[0].content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert result.attachments[0].bytes_[:4] == b"PK\x03\x04"
     assert result.card["type"] == "AdaptiveCard"
@@ -102,8 +102,8 @@ async def test_run_copilot_transpose_returns_single_docx_attachment(repo_root, e
 
 @pytest.mark.asyncio
 async def test_run_copilot_transpose_zips_multiple_successes(repo_root, expected_profile) -> None:
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     def fetch_assets(**kwargs) -> TemplateAssets:
@@ -131,15 +131,15 @@ async def test_run_copilot_transpose_zips_multiple_successes(repo_root, expected
 
     archive = zipfile.ZipFile(BytesIO(result.attachments[0].bytes_))
     assert sorted(archive.namelist()) == [
-        "Scalian_Profile_Jane_Smith.docx",
-        "Scalian_Profile_Jane_Smith_2.docx",
+        "ClientA_Profile_Jane_Smith.docx",
+        "ClientA_Profile_Jane_Smith_2.docx",
     ]
 
 
 @pytest.mark.asyncio
 async def test_run_copilot_transpose_passes_user_prompt_override(repo_root, expected_profile) -> None:
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     seen_prompt: list[str | None] = []
 
@@ -168,8 +168,8 @@ async def test_run_copilot_transpose_passes_user_prompt_override(repo_root, expe
 
 @pytest.mark.asyncio
 async def test_run_copilot_transpose_propagates_warning_alignment_report(repo_root, expected_profile) -> None:
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     async def fake_transpose(_input):
