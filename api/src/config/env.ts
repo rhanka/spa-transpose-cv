@@ -61,6 +61,8 @@ export const envSchema = z.object({
   ADMIN_PASSWORD_HASH: z.string().optional(),
   ADMIN_PASSWORD_SALT: z.string().optional(),
   ADMIN_SEED_SECRET: z.string().optional(),
+  /** Legacy tenant hosts redirected to the canonical route, as "host=slug,host2=slug2". */
+  LEGACY_TENANT_HOSTS: z.string().default(''),
   ADMIN_AUTH_EMAILS: z.string().optional(),
   ADMIN_TOKEN_TTL_MINUTES: z.coerce.number().default(720),
   ADMIN_OTP_TTL_MINUTES: z.coerce.number().default(15),

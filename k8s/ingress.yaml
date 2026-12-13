@@ -15,7 +15,7 @@ spec:
     - hosts:
         - transpose-cv.sent-tech.ca
         - cv.sent-tech.ca
-        - scalian-cv.sent-tech.ca
+        - REPLACE_WITH_LEGACY_TENANT_HOST
       secretName: transpose-cv-tls
   rules:
     - host: transpose-cv.sent-tech.ca
@@ -54,8 +54,9 @@ spec:
                 port:
                   name: http
     # Legacy native tenant host: all paths go to the API, whose app.ts issues a
-    # 301 redirect to https://cv.sent-tech.ca/scalian/... (legacyTenantHosts).
-    - host: scalian-cv.sent-tech.ca
+    # 301 redirect to the tenant route (LEGACY_TENANT_HOSTS). The host comes from
+    # a deploy secret; the workflow substitutes the placeholder below.
+    - host: REPLACE_WITH_LEGACY_TENANT_HOST
       http:
         paths:
           - path: /
