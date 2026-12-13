@@ -3,8 +3,14 @@ import { join, resolve } from 'node:path';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { env } from '../src/config/env.js';
 
-const slugs = process.argv.slice(2);
-const selectedSlugs = slugs.length > 0 ? slugs : ['_default', 'scalian', 'draft'];
+const args = process.argv.slice(2);
+// The repo registry is a dev seed: upload it only when asked, never by default.
+const withRegistry = args.includes('--registry');
+const selectedSlugs = args.filter((arg) => arg !== '--registry');
+if (selectedSlugs.length === 0) {
+  console.error('Usage: tsx scripts/migrate-tenants-to-s3.ts [--registry] <slug> [slug...]');
+  process.exit(1);
+}
 
 if (!env.TENANT_S3_BUCKET || !env.TENANT_S3_ACCESS_KEY || !env.TENANT_S3_SECRET_KEY) {
   throw new Error('TENANT_S3_BUCKET, TENANT_S3_ACCESS_KEY and TENANT_S3_SECRET_KEY are required');
@@ -39,7 +45,7 @@ function contentTypeFor(filePath: string): string {
 }
 
 const templatesRoot = resolve('templates');
-const uploads = new Set<string>(['registry.json']);
+const uploads = new Set<string>(withRegistry ? ['registry.json'] : []);
 
 for (const slug of selectedSlugs) {
   const configPath = `tenants/${slug}/config.json`;

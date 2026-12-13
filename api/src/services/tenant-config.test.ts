@@ -73,3 +73,11 @@ test('getTenantConfigByTenantKey resolves the seeded direct tenant', async () =>
   assert.equal(config.slug, 'client-a');
   assert.equal(config.tenantKey, 'direct:client-a');
 });
+
+test('tenant branding carries the upload page title and copy from config', async () => {
+  clearTenantConfigCache();
+  const config = await getTenantConfigByTenantKey('direct:client-a');
+
+  assert.equal(config.branding?.heroTitle, 'Convertissez vos CV au format Client A');
+  assert.equal(config.branding?.heroCopy, 'Texte d’accueil propre au client fictif Client A.');
+});

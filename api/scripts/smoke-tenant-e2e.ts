@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 
 const tenant = (process.env.TENANT ?? '_default').trim() || '_default';
-const inputFile = (process.env.INPUT_FILE ?? 'templates/references/cgi_source_example_fictional.docx').trim();
+const inputFile = (process.env.INPUT_FILE ?? '../core/fixtures/cv-001-junior-pm.pdf').trim();
 const sessionPassword = (process.env.SESSION_PASSWORD ?? 'smoke-pass').trim() || 'smoke-pass';
 const apiBaseUrl = (process.env.API_BASE_URL ?? 'http://localhost:8686/api').trim().replace(/\/+$/g, '');
 const provider = process.env.PROVIDER?.trim() || '';
@@ -62,7 +62,9 @@ async function main(): Promise<void> {
   uploadForm.append(
     'files',
     new Blob([inputBuffer], {
-      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      type: inputName.toLowerCase().endsWith('.pdf')
+        ? 'application/pdf'
+        : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     }),
     inputName,
   );

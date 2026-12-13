@@ -2,7 +2,7 @@ import { cvDataSchema, type CvData } from '@cv-transpose/core';
 import { logger } from '../config/logger.js';
 import { getActiveProvider, type TokenUsage } from './llm/index.js';
 
-const SYSTEM_PROMPT = `You are an expert CV analyst for Scalian, a tech consultancy. You extract structured data from CVs and return it as JSON.
+const SYSTEM_PROMPT = `You are an expert CV analyst for a tech consultancy. You extract structured data from CVs and return it as JSON.
 
 FIDELITY RULE — CRITICAL:
 - NEVER invent content. All information (skills, positions, tasks, achievements, education, languages) MUST come from the CV source.

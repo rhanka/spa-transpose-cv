@@ -48,6 +48,9 @@ const tenantBrandingSchema = z.object({
   logoKey: z.string().trim().min(1).optional(),
   faviconPath: z.string().trim().min(1).optional(),
   subtitle: z.string().trim().min(1).optional(),
+  /** Upload page title and lead copy; absent means the generic wording. */
+  heroTitle: z.string().trim().min(1).max(160).optional(),
+  heroCopy: z.string().trim().min(1).max(600).optional(),
   heroBackground: z.string().trim().min(1).optional(),
   shellBackground: z.string().trim().min(1).optional(),
 }).optional();

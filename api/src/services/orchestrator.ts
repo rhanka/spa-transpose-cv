@@ -491,7 +491,7 @@ async function generateBatchSummary(
   const errorCount = meta.files.filter(f => f.status === 'error').length;
 
   const md = [
-    '# Scalian CV Batch Summary\n',
+    '# CV Batch Summary\n',
     '| Entrée | Sortie | Attention CV | Attention traduction |',
     '|--------|--------|--------------|---------------------|',
     ...results.map(r => `| ${r.originalName} | ${r.outputName} | ${r.attention_cv.replace(/\n/g, ' ')} | ${r.attention_trad.replace(/\n/g, ' ')} |`),

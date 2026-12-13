@@ -153,21 +153,20 @@ test-gemini-integration: ## Run Gemini ADK integration smoke (requires GOOGLE_AP
 	docker run --rm --user "$$(id -u):$$(id -g)" -e GOOGLE_API_KEY -v "$$(pwd):/app" -w /app python:3.12-slim sh -lc 'HOME=/tmp PIP_CACHE_DIR=/tmp/pip-cache python -m pip install --disable-pip-version-check '"'"'cryptography>=45,<46'"'"' '"'"'lxml>=5.2,<6'"'"' '"'"'pypdf>=4.2,<6'"'"' '"'"'pytest>=8.2,<9'"'"' '"'"'pytest-asyncio>=0.23,<1'"'"' '"'"'google-adk>=1.0,<2'"'"' '"'"'google-genai>=1.0,<2'"'"' && HOME=/tmp PYTHONPATH=/app/core/python PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider -m integration core/python/tests/integration'
 
 .PHONY: smoke-tenant-e2e
-smoke-tenant-e2e: ## Run tenant E2E smoke (TENANT=_default|scalian)
-	$(COMPOSE_DEV) exec api sh -c 'TENANT="$(if $(strip $(TENANT)),$(TENANT),_default)" INPUT_FILE="$(if $(strip $(INPUT_FILE)),$(INPUT_FILE),templates/references/cgi_source_example_fictional.docx)" SESSION_PASSWORD="$(if $(strip $(SESSION_PASSWORD)),$(SESSION_PASSWORD),smoke-pass)" API_BASE_URL="$(if $(strip $(API_BASE_URL)),$(API_BASE_URL),http://localhost:8686/api)" PROVIDER="$(PROVIDER)" TARGET_COMPANY="$(TARGET_COMPANY)" TIMEOUT_MS="$(if $(strip $(TIMEOUT_MS)),$(TIMEOUT_MS),180000)" POLL_INTERVAL_MS="$(if $(strip $(POLL_INTERVAL_MS)),$(POLL_INTERVAL_MS),2000)" npx tsx scripts/smoke-tenant-e2e.ts'
+smoke-tenant-e2e: ## Run tenant E2E smoke (TENANT=<slug>, default _default)
+	$(COMPOSE_DEV) exec api sh -c 'TENANT="$(if $(strip $(TENANT)),$(TENANT),_default)" INPUT_FILE="$(if $(strip $(INPUT_FILE)),$(INPUT_FILE),../core/fixtures/cv-001-junior-pm.pdf)" SESSION_PASSWORD="$(if $(strip $(SESSION_PASSWORD)),$(SESSION_PASSWORD),smoke-pass)" API_BASE_URL="$(if $(strip $(API_BASE_URL)),$(API_BASE_URL),http://localhost:8686/api)" PROVIDER="$(PROVIDER)" TARGET_COMPANY="$(TARGET_COMPANY)" TIMEOUT_MS="$(if $(strip $(TIMEOUT_MS)),$(TIMEOUT_MS),180000)" POLL_INTERVAL_MS="$(if $(strip $(POLL_INTERVAL_MS)),$(POLL_INTERVAL_MS),2000)" npx tsx scripts/smoke-tenant-e2e.ts'
 
 .PHONY: analyze-template-docx
-analyze-template-docx: ## Analyze a supplier DOCX example into a TemplateContract (PROFILE=..., INPUT_FILE=..., OUTPUT_FILE=...)
-	$(COMPOSE_DEV) exec api sh -c 'PROFILE="$(if $(strip $(PROFILE)),$(PROFILE),sectioned)"; INPUT_FILE="$(if $(strip $(INPUT_FILE)),$(INPUT_FILE),templates/references/cgi_source_example_fictional.docx)"; OUTPUT_FILE="$(if $(strip $(OUTPUT_FILE)),$(OUTPUT_FILE),templates/references/cgi_source_analysis.json)"; npx tsx scripts/analyze-template-docx.ts "$$PROFILE" "$$INPUT_FILE" "$$OUTPUT_FILE"'
+analyze-template-docx: ## Analyze a supplier DOCX example into a TemplateContract (PROFILE=banded|sectioned INPUT_FILE=... OUTPUT_FILE=..., all required)
+	$(COMPOSE_DEV) exec api sh -c 'PROFILE="$(PROFILE)"; INPUT_FILE="$(INPUT_FILE)"; OUTPUT_FILE="$(OUTPUT_FILE)"; npx tsx scripts/analyze-template-docx.ts "$$PROFILE" "$$INPUT_FILE" "$$OUTPUT_FILE"'
 
 .PHONY: uat-tenant
 uat-tenant: ## Run tenant smoke flow once (TENANT=..., TARGET_COMPANY=...)
 	@$(MAKE) smoke-tenant-e2e TENANT="$(if $(strip $(TENANT)),$(TENANT),_default)" TARGET_COMPANY="$(TARGET_COMPANY)"
 
 .PHONY: uat-tenants
-uat-tenants: ## Run the tenant smoke flow for _default then scalian
-	@$(MAKE) smoke-tenant-e2e TENANT=_default
-	@$(MAKE) smoke-tenant-e2e TENANT=scalian
+uat-tenants: ## Run the tenant smoke flow for each slug of UAT_TENANTS (default: _default)
+	@for t in $(if $(strip $(UAT_TENANTS)),$(UAT_TENANTS),_default); do $(MAKE) smoke-tenant-e2e TENANT=$$t || exit 1; done
 
 # -----------------------------------------------------------------------------
 # Docker registry
@@ -220,7 +219,6 @@ SCW_API_CONTAINER_ID ?= 10379fdb-ef44-4ceb-8630-5a22cc30827b
 SCW_API_DOMAIN       = transposecv5ntjukr9-transpose-cv-api.functions.fnc.fr-par.scw.cloud
 CUSTOM_API_DOMAIN    = cv-api.sent-tech.ca
 CUSTOM_UI_DOMAIN     = cv.sent-tech.ca
-LEGACY_UI_DOMAIN     = scalian-cv.sent-tech.ca
 
 .PHONY: dns-info
 dns-info: ## Show Kubernetes ingress DNS target information
@@ -259,7 +257,7 @@ storage-dev-bootstrap: ## Start local MinIO, create the dev bucket and seed tena
 
 .PHONY: storage-dev-verify
 storage-dev-verify: ## Verify tenant configs resolve from local MinIO
-	$(COMPOSE_DEV) exec api sh -c 'npx tsx scripts/verify-s3-tenants.ts _default scalian draft'
+	$(COMPOSE_DEV) exec api sh -c 'npx tsx scripts/verify-s3-tenants.ts _default client-a draft'
 
 .PHONY: uat-localhost
 uat-localhost: ## Start the localhost stack with MinIO-backed tenant storage and run UAT
@@ -268,7 +266,7 @@ uat-localhost: ## Start the localhost stack with MinIO-backed tenant storage and
 	@$(MAKE) uat-tenants
 
 .PHONY: tenants-migrate-s3
-tenants-migrate-s3: ## Upload tenant registry/assets to S3 (SLUGS="_default scalian")
+tenants-migrate-s3: ## Upload tenant assets to S3 (SLUGS="[--registry] <slug> ...", required)
 	@$(COMPOSE_DEV) exec \
 		-e TENANT_STORAGE_BACKEND=s3 \
 		-e TENANT_S3_BUCKET="$(TENANT_S3_BUCKET)" \
@@ -277,10 +275,10 @@ tenants-migrate-s3: ## Upload tenant registry/assets to S3 (SLUGS="_default scal
 		-e TENANT_S3_ACCESS_KEY="$(TENANT_S3_ACCESS_KEY)" \
 		-e TENANT_S3_SECRET_KEY="$(TENANT_S3_SECRET_KEY)" \
 		-e TENANT_S3_PREFIX="$(TENANT_S3_PREFIX)" \
-		api sh -c 'npx tsx scripts/migrate-tenants-to-s3.ts "$$@"' sh $(if $(strip $(SLUGS)),$(SLUGS),_default scalian)
+		api sh -c 'npx tsx scripts/migrate-tenants-to-s3.ts "$$@"' sh $(SLUGS)
 
 .PHONY: tenants-verify-s3
-tenants-verify-s3: ## Verify tenant configs load from S3 (SLUGS="_default scalian")
+tenants-verify-s3: ## Verify tenant configs load from S3 (SLUGS="<slug> ...", required)
 	@$(COMPOSE_DEV) exec \
 		-e TENANT_STORAGE_BACKEND=s3 \
 		-e TENANT_S3_BUCKET="$(TENANT_S3_BUCKET)" \
@@ -289,4 +287,4 @@ tenants-verify-s3: ## Verify tenant configs load from S3 (SLUGS="_default scalia
 		-e TENANT_S3_ACCESS_KEY="$(TENANT_S3_ACCESS_KEY)" \
 		-e TENANT_S3_SECRET_KEY="$(TENANT_S3_SECRET_KEY)" \
 		-e TENANT_S3_PREFIX="$(TENANT_S3_PREFIX)" \
-		api sh -c 'npx tsx scripts/verify-s3-tenants.ts "$$@"' sh $(if $(strip $(SLUGS)),$(SLUGS),_default scalian)
+		api sh -c 'npx tsx scripts/verify-s3-tenants.ts "$$@"' sh $(SLUGS)

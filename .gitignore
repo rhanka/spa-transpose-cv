@@ -14,5 +14,4 @@ ui/node_modules/
 .worktrees/
 api/templates/claims/
 api/templates/references/template-previews/
-outputs/doc/cgi_neutral_template_draft.docx
-outputs/doc/cgi_neutral_template_draft.pdf
+outputs/

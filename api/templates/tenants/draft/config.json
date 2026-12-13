@@ -8,28 +8,26 @@
   "displayName": "Draft Tenant",
   "routeBase": "/draft/",
   "brandUrl": "https://draft.example.com/",
-  "themeKey": "tenants/scalian/theme.css",
-  "templateKey": "tenants/scalian/template.docx",
+  "themeKey": "tenants/client-a/theme.css",
+  "templateKey": "tenants/_default/template.docx",
   "templateContractVersion": "v1",
   "variant": "ats-core",
   "active": false,
   "theme": {
-    "primaryColor": "#4B2882",
-    "primaryDark": "#1D1148",
-    "accentColor": "#60BB9B",
-    "accentHover": "#54A588",
-    "surfaceBorder": "#E9E4F8",
+    "primaryColor": "#2F4A6D",
+    "primaryDark": "#16263B",
+    "accentColor": "#3E8E7E",
+    "accentHover": "#35796B",
+    "surfaceBorder": "#E3E8EF",
     "surfaceSubtle": "#FFFFFF",
     "fontHeading": "Poppins",
     "fontBody": "Inter",
     "borderRadius": "0px"
   },
   "branding": {
-    "logoPath": "/favicon-scalian.svg",
-    "faviconPath": "/favicon-scalian.svg",
     "subtitle": "Brouillon en préparation",
-    "heroBackground": "#1D1148",
-    "shellBackground": "#1D1148"
+    "heroBackground": "#16263B",
+    "shellBackground": "#16263B"
   },
   "template": {
     "headerFields": {
@@ -55,10 +53,22 @@
     },
     "header": {
       "fields": [
-        { "key": "name", "placeholder": "Candidate Name" },
-        { "key": "headline", "placeholder": "Executive Advisor" },
-        { "key": "subheadline", "placeholder": "Transformation & Delivery Lead" },
-        { "key": "years_of_experience", "placeholder": "XX years of experience" }
+        {
+          "key": "name",
+          "placeholder": "Candidate Name"
+        },
+        {
+          "key": "headline",
+          "placeholder": "Executive Advisor"
+        },
+        {
+          "key": "subheadline",
+          "placeholder": "Transformation & Delivery Lead"
+        },
+        {
+          "key": "years_of_experience",
+          "placeholder": "XX years of experience"
+        }
       ],
       "limits": {
         "headlineMaxChars": 40,
@@ -66,20 +76,45 @@
       }
     },
     "sections": [
-      { "key": "technicalSkills", "label": "TECHNICAL SKILLS", "required": true, "repeatable": false },
-      { "key": "sectorSkills", "label": "SECTOR-SPECIFIC SKILLS", "required": true, "repeatable": false },
-      { "key": "experience", "label": "WORK EXPERIENCE", "required": true, "repeatable": true },
-      { "key": "languages", "label": "LANGUAGES SKILLS", "required": true, "repeatable": false },
-      { "key": "education", "label": "EDUCATION/CERTIFICATION", "required": true, "repeatable": false }
+      {
+        "key": "technicalSkills",
+        "label": "TECHNICAL SKILLS",
+        "required": true,
+        "repeatable": false
+      },
+      {
+        "key": "sectorSkills",
+        "label": "SECTOR-SPECIFIC SKILLS",
+        "required": true,
+        "repeatable": false
+      },
+      {
+        "key": "experience",
+        "label": "WORK EXPERIENCE",
+        "required": true,
+        "repeatable": true
+      },
+      {
+        "key": "languages",
+        "label": "LANGUAGES SKILLS",
+        "required": true,
+        "repeatable": false
+      },
+      {
+        "key": "education",
+        "label": "EDUCATION/CERTIFICATION",
+        "required": true,
+        "repeatable": false
+      }
     ],
     "styleTokens": {
       "colors": {
-        "accent": "#7030A0",
+        "accent": "#2F4A6D",
         "sectionBannerFill": "#E6E6E6",
-        "sectionBannerText": "#7030A0",
-        "headingText": "#7030A0",
+        "sectionBannerText": "#2F4A6D",
+        "headingText": "#2F4A6D",
         "bodyText": "#000000",
-        "mutedText": "#7030A0"
+        "mutedText": "#2F4A6D"
       },
       "fonts": {
         "heading": "Cambria",

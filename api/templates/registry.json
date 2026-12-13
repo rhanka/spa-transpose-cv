@@ -21,13 +21,6 @@
       "displayName": "Draft Tenant",
       "active": false,
       "configKey": "tenants/draft/config.json"
-    },
-    {
-      "slug": "scalian",
-      "tenantKey": "direct:scalian",
-      "displayName": "Scalian",
-      "active": true,
-      "configKey": "tenants/scalian/config.json"
     }
   ]
 }

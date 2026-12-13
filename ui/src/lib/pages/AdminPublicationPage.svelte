@@ -519,7 +519,7 @@
             type="text"
             label="tenantKey"
             bind:value={tenantKey}
-            placeholder="direct:scalian"
+            placeholder="direct:client-a"
           />
           <Button variant="primary" onclick={handleLookup} disabled={loadingLookup}>
             <Search size={15} strokeWidth={2} />

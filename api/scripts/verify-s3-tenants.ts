@@ -1,7 +1,11 @@
 import { clearTenantConfigCache, getTenantConfigForAdmin } from '../src/services/tenant-config.js';
 
 const slugs = process.argv.slice(2);
-const selectedSlugs = slugs.length > 0 ? slugs : ['_default', 'scalian'];
+if (slugs.length === 0) {
+  console.error('Usage: tsx scripts/verify-s3-tenants.ts <slug> [slug...]');
+  process.exit(1);
+}
+const selectedSlugs = slugs;
 
 clearTenantConfigCache();
 
