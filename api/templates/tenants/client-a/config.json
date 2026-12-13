@@ -27,7 +27,9 @@
   "branding": {
     "subtitle": "Mise en forme de CV",
     "heroBackground": "#16263B",
-    "shellBackground": "#16263B"
+    "shellBackground": "#16263B",
+    "heroTitle": "Convertissez vos CV au format Client A",
+    "heroCopy": "Texte d’accueil propre au client fictif Client A."
   },
   "template": {
     "headerFields": {

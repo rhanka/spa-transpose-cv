@@ -42,6 +42,8 @@ export interface TenantConfig {
     logoPath?: string;
     faviconPath?: string;
     subtitle?: string;
+    heroTitle?: string;
+    heroCopy?: string;
     heroBackground?: string;
     shellBackground?: string;
   };

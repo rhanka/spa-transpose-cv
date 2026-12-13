@@ -1,16 +1,11 @@
 # Templates layout
 
 `api/templates/tenants/`
-- runtime assets actually loaded by the application for published tenants
-- each tenant owns its `config.json`, `theme.css` and integrated `template.docx`
-
-`api/templates/references/`
-- source examples analyzed by `template-analysis-agent`
-- these files document what was received from a company, or a fictionalized surrogate kept close to that source layout
-- they are not the runtime templates used by the renderer
+- development seeds loaded by the local storage backend (`TENANT_STORAGE_BACKEND=local`) and by the dev MinIO seed
+- each tenant owns its `config.json` and `theme.css`; the template is referenced by `templateKey`
+- `_default` is the neutral template; `client-a` and `draft` are fictitious fixtures for tests and local runs
 
 Rules:
-- Scalian is the integrated runtime reference already normalized for the product; its source example still lives under `references/`
-- CGI is not a committed runtime tenant seed; it is handled as a supplier example plus local draft artifacts during admin/builder tests
-- raw customer files and private examples must stay out of git
-- shared DOCX tooling lives under `api/src/services/`; command wrappers under `api/scripts/` are transitional only
+- production tenant configs, themes, templates and logos live only in the private tenant bucket, never in git
+- raw customer files, supplier examples and private references must stay out of git
+- `scripts/migrate-tenants-to-s3.ts` uploads the seed `registry.json` only with `--registry`; never use that flag against production
