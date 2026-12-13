@@ -338,7 +338,7 @@ describe('transpose()', () => {
           mime: 'application/pdf',
         },
       ],
-      template: { ...assets, renderer: 'legacy-scalian' },
+      template: { ...assets, renderer: 'legacy-banded' },
       persistence: 'ephemeral',
       llm: stubLlm,
       extraction: { maxValidationRetries: 0 },

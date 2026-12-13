@@ -9,7 +9,7 @@ CvMime = Literal[
     "application/msword",
 ]
 Persistence = Literal["session", "ephemeral"]
-TemplateRenderer = Literal["generic", "legacy-scalian"]
+TemplateRenderer = Literal["generic", "legacy-banded"]
 TransposePhase = Literal[
     "extract-text",
     "extract-cv-llm",

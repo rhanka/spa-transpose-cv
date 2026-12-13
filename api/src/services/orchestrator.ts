@@ -81,11 +81,9 @@ function detectMime(name: string): CvMime {
   return 'application/msword';
 }
 
-function resolveRenderer(tenantSlug: string, override?: TemplateRenderer): TemplateRenderer {
-  if (override) {
-    return override;
-  }
-  return tenantSlug === 'scalian' ? 'legacy-scalian' : 'generic';
+/** The renderer comes from the session override, else from the tenant config, else generic. */
+export function resolveRenderer(tenantRenderer: TemplateRenderer | undefined, override?: TemplateRenderer): TemplateRenderer {
+  return override ?? tenantRenderer ?? 'generic';
 }
 
 /**
@@ -331,7 +329,7 @@ export async function runOrchestrator(sessionId: string, emitSse?: SseEmitter): 
   if (!sessionKey) throw new Error(`No key in cache for session ${sessionId}`);
 
   const tenantConfig = await getTenantConfig({ explicitSlug: meta.tenant });
-  const renderer = resolveRenderer(tenantConfig.slug, meta.renderer);
+  const renderer = resolveRenderer(tenantConfig.renderer, meta.renderer);
   const effectivePrompt = buildEffectivePrompt(meta);
 
   const concurrency = env.MAX_CONCURRENT_AGENTS;

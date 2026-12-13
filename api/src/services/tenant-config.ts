@@ -65,6 +65,8 @@ const rawTenantConfigSchema = z.object({
   branding: tenantBrandingSchema,
   template: legacyTemplateSeedSchema.optional(),
   rendering: templateRenderingSchema.optional(),
+  /** DOCX renderer for this tenant; absent means generic. */
+  renderer: z.enum(['generic', 'legacy-banded']).optional(),
   // Raw, untyped templateContract: parsed through the strict
   // templateContractSchema in ensureTemplateContract(). Tenant configs are
   // expected to carry their own `rendering` block here directly.

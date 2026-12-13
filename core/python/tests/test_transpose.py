@@ -289,7 +289,7 @@ async def test_transpose_accepts_renderer_override(repo_root, expected_profile):
                 manifest=manifest,
                 base_docx=base_docx,
                 brand=BrandTokens(primary="#0F2137", secondary="#23344A", accent="#7DB7E1", font_family="Lato"),
-                renderer="legacy-scalian",
+                renderer="legacy-banded",
             ),
             persistence="ephemeral",
             llm=llm,

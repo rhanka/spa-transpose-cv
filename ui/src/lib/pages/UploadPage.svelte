@@ -29,7 +29,7 @@
   let error = $state('');
 
   function getRendererOverride(value: string | null): TemplateRenderer | undefined {
-    return value === 'generic' || value === 'legacy-scalian' ? value : undefined;
+    return value === 'generic' || value === 'legacy-banded' ? value : undefined;
   }
 
   const currentTenantSlug = $derived(page.params.tenant ?? $tenantSlug);
