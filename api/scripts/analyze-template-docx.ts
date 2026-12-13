@@ -8,11 +8,11 @@ import {
 const [profileArg, inputArg, outputArg] = process.argv.slice(2);
 
 if (!profileArg || !inputArg || !outputArg) {
-  console.error('Usage: tsx api/scripts/analyze-template-docx.ts <scalian|cgi> <input.docx> <output.json>');
+  console.error('Usage: tsx api/scripts/analyze-template-docx.ts <banded|sectioned> <input.docx> <output.json>');
   process.exit(1);
 }
 
-if (profileArg !== 'scalian' && profileArg !== 'cgi') {
+if (profileArg !== 'banded' && profileArg !== 'sectioned') {
   console.error(`Unsupported profile "${profileArg}"`);
   process.exit(1);
 }

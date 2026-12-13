@@ -253,7 +253,7 @@ const SECT_PR = `    <w:sectPr w:rsidR="00035852" w:rsidRPr="00633E15">
   </w:body>
 </w:document>`;
 
-export function buildLegacyScalianDocumentXml(
+export function buildLegacyBandedDocumentXml(
   data: CvData,
   _contract: TemplateContract,
   xmlHeader: string,
@@ -298,7 +298,7 @@ export function buildLegacyScalianDocumentXml(
   return xmlHeader + paragraphs.join('\n') + '\n' + SECT_PR;
 }
 
-export function buildLegacyScalianHeaderXml(
+export function buildLegacyBandedHeaderXml(
   existingXml: string,
   data: Pick<CvData, 'name' | 'title_line1' | 'title_line2' | 'years'>,
 ): string {

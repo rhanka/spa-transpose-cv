@@ -4,11 +4,11 @@ import { transpose } from './transpose.js';
 import type { LlmProvider, TemplateAssets, TemplateManifest } from './index.js';
 
 const baseDocx = readFileSync(
-  new URL('../../fixtures/templates-test/scalian/base.docx', import.meta.url),
+  new URL('../../fixtures/templates-test/client-a/base.docx', import.meta.url),
 );
 const manifest = JSON.parse(
   readFileSync(
-    new URL('../../fixtures/templates-test/scalian/manifest.json', import.meta.url),
+    new URL('../../fixtures/templates-test/client-a/manifest.json', import.meta.url),
     'utf8',
   ),
 ) as TemplateManifest;
@@ -22,7 +22,7 @@ const cv001 = readFileSync(
   new URL('../../fixtures/cv-001-junior-pm.pdf', import.meta.url),
 );
 const golden = readFileSync(
-  new URL('../../golden/cv-001-junior-pm.scalian.docx', import.meta.url),
+  new URL('../../golden/cv-001-junior-pm.client-a.docx', import.meta.url),
 );
 
 const stubLlm: LlmProvider = {
@@ -43,7 +43,7 @@ const assets: TemplateAssets = {
 };
 
 describe('golden equivalence', () => {
-  it('cv-001-junior-pm.scalian matches the checked-in golden DOCX', async () => {
+  it('cv-001-junior-pm.client-a matches the checked-in golden DOCX', async () => {
     const r = await transpose({
       files: [
         {

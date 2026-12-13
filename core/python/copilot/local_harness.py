@@ -37,8 +37,8 @@ def _generate_private_key_pem() -> str:
 
 def _load_fixture_template_assets(repo_root: Path) -> TemplateAssets:
     return TemplateAssets(
-        manifest=json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text()),
-        base_docx=(repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes(),
+        manifest=json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text()),
+        base_docx=(repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes(),
         brand=BrandTokens(
             primary="#0F2137",
             secondary="#23344A",

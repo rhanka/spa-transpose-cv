@@ -11,11 +11,11 @@ import type {
 } from './index.js';
 
 const baseDocx = readFileSync(
-  new URL('../../fixtures/templates-test/scalian/base.docx', import.meta.url),
+  new URL('../../fixtures/templates-test/client-a/base.docx', import.meta.url),
 );
 const manifest = JSON.parse(
   readFileSync(
-    new URL('../../fixtures/templates-test/scalian/manifest.json', import.meta.url),
+    new URL('../../fixtures/templates-test/client-a/manifest.json', import.meta.url),
     'utf8',
   ),
 ) as TemplateManifest;
@@ -329,7 +329,7 @@ describe('transpose()', () => {
     expect(maxTokensSeen).toBe(32_000);
   }, 30_000);
 
-  it('can render Scalian through the legacy renderer hook', async () => {
+  it('can render a banded template through the legacy renderer hook', async () => {
     const r = await transpose({
       files: [
         {
@@ -445,7 +445,7 @@ describe('transpose()', () => {
   }, 30_000);
 
   it('retries when first attempt produces a validation finding (warnings or missing sections)', async () => {
-    // The cv-001 fixture + scalian-test manifest is empirically known to
+    // The cv-001 fixture + client-a-test manifest is empirically known to
     // produce a non-empty validation report on the first render (LibreOffice
     // page-1 layout heuristic). With maxValidationRetries=1 we therefore
     // expect EXACTLY 2 LLM calls and retriesUsed=1 — proof that the retry

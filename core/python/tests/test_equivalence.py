@@ -54,10 +54,10 @@ def _document_xml(paragraphs: list[str]) -> str:
 
 @pytest.mark.asyncio
 async def test_python_output_matches_ts_golden_core_ooxml(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
-    golden = (repo_root / "core/golden/cv-001-junior-pm.scalian.docx").read_bytes()
+    golden = (repo_root / "core/golden/cv-001-junior-pm.client-a.docx").read_bytes()
 
     result = await transpose(
         TransposeInput(
@@ -92,8 +92,8 @@ async def test_python_output_matches_ts_golden_core_ooxml(repo_root, expected_pr
 
 @pytest.mark.asyncio
 async def test_python_extraction_budget_matches_ts_for_long_cv(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     long_cv_text = "\n".join(
         f"Experience {i}: cloud transformation, programme delivery, architecture governance, data platforms, security, and operations."
         for i in range(900)
@@ -129,8 +129,8 @@ async def test_python_extraction_budget_matches_ts_for_long_cv(repo_root, expect
 
 @pytest.mark.asyncio
 async def test_python_accepts_fenced_json_like_ts(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     llm = RecordingLlm(f"```json\n{json.dumps(expected_profile)}\n```")
 
@@ -154,8 +154,8 @@ async def test_python_accepts_fenced_json_like_ts(repo_root, expected_profile):
 
 @pytest.mark.asyncio
 async def test_python_retry_contract_matches_ts_for_parse_retry(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     class ParseRetryLlm:
@@ -202,8 +202,8 @@ async def test_python_retry_contract_matches_ts_for_parse_retry(repo_root, expec
 
 @pytest.mark.asyncio
 async def test_python_error_contract_matches_ts_for_persistent_malformed_json(repo_root):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
 
     class BadLlm:
@@ -245,8 +245,8 @@ async def test_python_error_contract_matches_ts_for_persistent_malformed_json(re
 
 @pytest.mark.asyncio
 async def test_python_callback_contract_matches_ts(repo_root, expected_profile):
-    manifest = json.loads((repo_root / "core/fixtures/templates-test/scalian/manifest.json").read_text())
-    base_docx = (repo_root / "core/fixtures/templates-test/scalian/base.docx").read_bytes()
+    manifest = json.loads((repo_root / "core/fixtures/templates-test/client-a/manifest.json").read_text())
+    base_docx = (repo_root / "core/fixtures/templates-test/client-a/base.docx").read_bytes()
     cv = (repo_root / "core/fixtures/cv-001-junior-pm.pdf").read_bytes()
     phases: list[tuple[str, str]] = []
     thinking: list[tuple[str, str]] = []

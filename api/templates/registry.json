@@ -9,6 +9,13 @@
       "configKey": "tenants/_default/config.json"
     },
     {
+      "slug": "client-a",
+      "tenantKey": "direct:client-a",
+      "displayName": "Client A",
+      "active": true,
+      "configKey": "tenants/client-a/config.json"
+    },
+    {
       "slug": "draft",
       "tenantKey": "direct:draft",
       "displayName": "Draft Tenant",

@@ -23,21 +23,21 @@ function rootAdminHeaders(): HeadersInit {
 
 test('serves marketplace publication status for a tenant to root admin', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenants/scalian/publication',
+    'https://cv-api.sent-tech.ca/api/admin/tenants/client-a/publication',
     { headers: rootAdminHeaders() },
   );
 
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.slug, 'scalian');
-  assert.equal(body.displayName, 'Scalian');
+  assert.equal(body.slug, 'client-a');
+  assert.equal(body.displayName, 'Client A');
   assert.equal(body.status, 'published');
   assert.equal(body.active, true);
-  assert.equal(body.tenantKey, 'direct:scalian');
+  assert.equal(body.tenantKey, 'direct:client-a');
   assert.deepEqual(body.assets, {
-    manifestUrl: 'https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/manifest',
-    baseDocxUrl: 'https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/base.docx',
-    brandUrl: 'https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Ascalian/brand',
+    manifestUrl: 'https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/manifest',
+    baseDocxUrl: 'https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/base.docx',
+    brandUrl: 'https://cv-api.sent-tech.ca/api/v1/tenants/direct%3Aclient-a/brand',
     authTenantClaim: 'tk',
   });
 });
@@ -53,7 +53,7 @@ test('lists marketplace publication statuses for root admin', async () => {
   assert.equal(body.tenants.length >= 3, true);
 
   const slugs = body.tenants.map((tenant: { slug: string }) => tenant.slug);
-  assert.deepEqual(slugs.slice(0, 3), ['_default', 'draft', 'scalian']);
+  assert.deepEqual(slugs.slice(0, 3), ['_default', 'client-a', 'draft']);
 
   const draft = body.tenants.find((tenant: { slug: string }) => tenant.slug === 'draft');
   assert.deepEqual(draft, {
@@ -128,20 +128,20 @@ test('returns 404 when root admin requests publication status for an unknown ten
 
 test('returns 400 when root admin requests publication status for an invalid tenant key', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenant-publications/bad%3Ascalian',
+    'https://cv-api.sent-tech.ca/api/admin/tenant-publications/bad%3Aclient-a',
     { headers: rootAdminHeaders() },
   );
 
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
-    error: 'Invalid tenant key "bad:scalian"',
+    error: 'Invalid tenant key "bad:client-a"',
     code: 'invalid_tenant_key',
   });
 });
 
 test('rejects marketplace publication status without root admin token', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenants/scalian/publication',
+    'https://cv-api.sent-tech.ca/api/admin/tenants/client-a/publication',
   );
 
   assert.equal(response.status, 401);
@@ -153,7 +153,7 @@ test('rejects marketplace publication status without root admin token', async ()
 
 test('rejects marketplace publication by tenant key without root admin token', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenant-publications/direct%3Ascalian',
+    'https://cv-api.sent-tech.ca/api/admin/tenant-publications/direct%3Aclient-a',
   );
 
   assert.equal(response.status, 401);
@@ -178,19 +178,19 @@ test('rejects marketplace publication list without root admin token', async () =
 
 test('serves marketplace manifest asset by tenant key to root admin', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenant-publication-assets/direct%3Ascalian/manifest',
+    'https://cv-api.sent-tech.ca/api/admin/tenant-publication-assets/direct%3Aclient-a/manifest',
     { headers: rootAdminHeaders() },
   );
 
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type') ?? '', /application\/json/);
   const manifest = await response.json();
-  assert.equal(manifest.tenantKey, 'direct:scalian');
+  assert.equal(manifest.tenantKey, 'direct:client-a');
 });
 
 test('serves marketplace base docx asset by tenant key to root admin', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenant-publication-assets/direct%3Ascalian/base.docx',
+    'https://cv-api.sent-tech.ca/api/admin/tenant-publication-assets/direct%3Aclient-a/base.docx',
     { headers: rootAdminHeaders() },
   );
 
@@ -205,7 +205,7 @@ test('serves marketplace base docx asset by tenant key to root admin', async () 
 
 test('rejects marketplace asset without root admin token', async () => {
   const response = await app.request(
-    'https://cv-api.sent-tech.ca/api/admin/tenant-publication-assets/direct%3Ascalian/manifest',
+    'https://cv-api.sent-tech.ca/api/admin/tenant-publication-assets/direct%3Aclient-a/manifest',
   );
 
   assert.equal(response.status, 401);

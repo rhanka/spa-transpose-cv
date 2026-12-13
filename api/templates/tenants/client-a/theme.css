@@ -1,0 +1,11 @@
+:root {
+  --tenant-primary: #2F4A6D;
+  --tenant-primary-dark: #16263B;
+  --tenant-accent: #3E8E7E;
+  --tenant-accent-hover: #35796B;
+  --tenant-surface-border: #E3E8EF;
+  --tenant-surface-subtle: #FFFFFF;
+  --tenant-font-heading: "Inter";
+  --tenant-font-body: "Inter";
+  --tenant-radius: 0px;
+}
