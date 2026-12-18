@@ -6,41 +6,77 @@ function pid(): string {
   return n.toString(16).toUpperCase().padStart(8, '0');
 }
 
+interface BandedPalette {
+  /** Section banner background. */
+  bannerFill: string;
+  /** Section banner text. */
+  bannerText: string;
+  /** Skill labels and sector categories. */
+  accent: string;
+  /** Job company, description, dates and title. */
+  heading: string;
+}
+
+// Fallbacks match the colours this renderer historically hard-coded, so a
+// contract without colour tokens renders exactly as before.
+const LEGACY_PALETTE: BandedPalette = {
+  bannerFill: 'E6E6E6',
+  bannerText: '7030A0',
+  accent: '7030A0',
+  heading: '7030A0',
+};
+
+function toHex(value: string | undefined, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const normalized = value.trim().replace(/^#/, '').toUpperCase();
+  return /^[0-9A-F]{6}$/.test(normalized) ? normalized : fallback;
+}
+
+export function resolveBandedPalette(contract: TemplateContract): BandedPalette {
+  const colors = contract.styleTokens.colors;
+  return {
+    bannerFill: toHex(colors.sectionBannerFill, LEGACY_PALETTE.bannerFill),
+    bannerText: toHex(colors.sectionBannerText, LEGACY_PALETTE.bannerText),
+    accent: toHex(colors.accent, LEGACY_PALETTE.accent),
+    heading: toHex(colors.headingText, LEGACY_PALETTE.heading),
+  };
+}
+
 const F = '<w:rFonts w:ascii="Cambria" w:eastAsia="Cambria" w:hAnsi="Cambria" w:cs="Cambria"/>';
 const PR = 'w:rsidR="00035852" w:rsidRDefault="001652D9"';
 const PR0 = 'w:rsidR="00035852" w:rsidRDefault="00035852"';
 const BDR =
   '<w:pBdr><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:between w:val="nil"/></w:pBdr>';
 
-function sectionHeader(title: string): string {
+function sectionHeader(title: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     '<w:pPr><w:widowControl w:val="0"/>' +
-    '<w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/>' +
+    `<w:shd w:val="clear" w:color="auto" w:fill="${palette.bannerFill}"/>` +
     '<w:spacing w:before="240" w:after="240" w:line="300" w:lineRule="auto"/>' +
     '<w:jc w:val="center"/>' +
-    `<w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="${palette.bannerText}"/></w:rPr>` +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="${palette.bannerText}"/></w:rPr>` +
     `<w:t>${title}</w:t></w:r></w:p>`
   );
 }
 
-function workSectionHeader(title: string): string {
+function workSectionHeader(title: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     `<w:pPr><w:widowControl w:val="0"/>${BDR}` +
-    '<w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/>' +
+    `<w:shd w:val="clear" w:color="auto" w:fill="${palette.bannerFill}"/>` +
     '<w:tabs><w:tab w:val="left" w:pos="1620"/><w:tab w:val="center" w:pos="5058"/></w:tabs>' +
     '<w:spacing w:before="240"/>' +
-    `<w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="${palette.bannerText}"/></w:rPr>` +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:smallCaps/><w:color w:val="${palette.bannerText}"/></w:rPr>` +
     `<w:tab/><w:tab/><w:t>${title}</w:t></w:r></w:p>`
   );
 }
 
-function skillBullet(label: string, description: string): string {
+function skillBullet(label: string, description: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     '<w:pPr><w:widowControl w:val="0"/>' +
@@ -49,16 +85,16 @@ function skillBullet(label: string, description: string): string {
     '<w:spacing w:line="300" w:lineRule="auto"/>' +
     `<w:rPr>${F}<w:color w:val="000000" w:themeColor="text1"/></w:rPr>` +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:color w:val="${palette.accent}"/></w:rPr>` +
     `<w:t>${label}</w:t></w:r>` +
-    `<w:r><w:rPr>${F}<w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:color w:val="${palette.accent}"/></w:rPr>` +
     '<w:t xml:space="preserve"> </w:t></w:r>' +
     `<w:r><w:rPr>${F}<w:color w:val="000000" w:themeColor="text1"/></w:rPr>` +
     `<w:t>${description}</w:t></w:r></w:p>`
   );
 }
 
-function sectorCategory(label: string): string {
+function sectorCategory(label: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     '<w:pPr><w:widowControl w:val="0"/>' +
@@ -67,9 +103,9 @@ function sectorCategory(label: string): string {
     '<w:tabs><w:tab w:val="left" w:pos="539"/></w:tabs>' +
     '<w:spacing w:line="300" w:lineRule="auto"/>' +
     '<w:ind w:left="709" w:hanging="425"/>' +
-    `<w:rPr>${F}<w:color w:val="7030A0"/></w:rPr>` +
+    `<w:rPr>${F}<w:color w:val="${palette.accent}"/></w:rPr>` +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:color w:val="${palette.accent}"/></w:rPr>` +
     `<w:t>${label}</w:t></w:r></w:p>`
   );
 }
@@ -107,54 +143,54 @@ function emptyPara(): string {
   );
 }
 
-function jobCompany(text: string): string {
+function jobCompany(text: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     `<w:pPr><w:widowControl w:val="0"/>${BDR}` +
     '<w:spacing w:line="300" w:lineRule="auto"/><w:jc w:val="both"/>' +
-    `<w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="${palette.heading}"/></w:rPr>` +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="${palette.heading}"/></w:rPr>` +
     `<w:t>${text}</w:t></w:r></w:p>`
   );
 }
 
-function jobDescription(text: string): string {
+function jobDescription(text: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     `<w:pPr><w:widowControl w:val="0"/>${BDR}` +
     '<w:spacing w:line="300" w:lineRule="auto"/><w:jc w:val="both"/>' +
-    `<w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="7030A0"/>` +
+    `<w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="${palette.heading}"/>` +
     '<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>' +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="7030A0"/>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="${palette.heading}"/>` +
     '<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>' +
     `<w:t>${text}</w:t></w:r></w:p>`
   );
 }
 
-function jobDates(text: string): string {
+function jobDates(text: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     `<w:pPr><w:widowControl w:val="0"/>${BDR}` +
     '<w:spacing w:line="300" w:lineRule="auto"/><w:jc w:val="both"/>' +
-    `<w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="7030A0"/>` +
+    `<w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="${palette.heading}"/>` +
     '<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="7030A0"/>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:i/><w:iCs/><w:color w:val="${palette.heading}"/>` +
     '<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
     `<w:t>${text}</w:t></w:r></w:p>`
   );
 }
 
-function jobTitle(text: string): string {
+function jobTitle(text: string, palette: BandedPalette): string {
   return (
     `    <w:p w14:paraId="${pid()}" w14:textId="77777777" ${PR}>` +
     `<w:pPr><w:widowControl w:val="0"/>${BDR}` +
     '<w:spacing w:line="300" w:lineRule="auto"/><w:jc w:val="both"/>' +
-    `<w:rPr>${F}<w:b/><w:bCs/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:rPr>${F}<w:b/><w:bCs/><w:color w:val="${palette.heading}"/></w:rPr>` +
     '</w:pPr>' +
-    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:color w:val="7030A0"/></w:rPr>` +
+    `<w:r><w:rPr>${F}<w:b/><w:bCs/><w:color w:val="${palette.heading}"/></w:rPr>` +
     `<w:t>${text}</w:t></w:r></w:p>`
   );
 }
@@ -214,13 +250,13 @@ function educationLine(year: string, text: string): string {
   );
 }
 
-function jobEntry(opts: CvData['experience'][number]): string[] {
+function jobEntry(opts: CvData['experience'][number], palette: BandedPalette): string[] {
   const parts = [
-    jobCompany(opts.company),
-    jobDescription(opts.description),
-    jobDates(opts.dates),
+    jobCompany(opts.company, palette),
+    jobDescription(opts.description, palette),
+    jobDates(opts.dates, palette),
     spacer(),
-    jobTitle(opts.title),
+    jobTitle(opts.title, palette),
     spacer(),
     labelPara('Tasks:'),
   ];
@@ -255,42 +291,43 @@ const SECT_PR = `    <w:sectPr w:rsidR="00035852" w:rsidRPr="00633E15">
 
 export function buildLegacyBandedDocumentXml(
   data: CvData,
-  _contract: TemplateContract,
+  contract: TemplateContract,
   xmlHeader: string,
 ): string {
+  const palette = resolveBandedPalette(contract);
   const paragraphs: string[] = [];
 
-  paragraphs.push(sectionHeader('Technical SKILLS'));
+  paragraphs.push(sectionHeader('Technical SKILLS', palette));
   for (const skill of data.technicalSkills.slice(0, 7)) {
-    paragraphs.push(skillBullet(skill.label, skill.description));
+    paragraphs.push(skillBullet(skill.label, skill.description, palette));
   }
 
-  paragraphs.push(sectionHeader('SECTOR-SPECIFIC SKILLS'));
+  paragraphs.push(sectionHeader('SECTOR-SPECIFIC SKILLS', palette));
   if (data.sectors.length > 0) {
-    paragraphs.push(sectorCategory('Sectors'));
+    paragraphs.push(sectorCategory('Sectors', palette));
     data.sectors.forEach((sector, index) => {
       paragraphs.push(sectorItem(sector, index === data.sectors.length - 1 && data.domains.length === 0));
     });
   }
   if (data.domains.length > 0) {
-    paragraphs.push(sectorCategory('Domains'));
+    paragraphs.push(sectorCategory('Domains', palette));
     data.domains.forEach((domain, index) => {
       paragraphs.push(sectorItem(domain, index === data.domains.length - 1));
     });
   }
 
-  paragraphs.push(workSectionHeader('WORK EXPERIENCE'));
+  paragraphs.push(workSectionHeader('WORK EXPERIENCE', palette));
   paragraphs.push(emptyPara());
   for (const job of data.experience) {
-    paragraphs.push(...jobEntry(job));
+    paragraphs.push(...jobEntry(job, palette));
   }
 
-  paragraphs.push(sectionHeader('LANGUAGES SKILLS'));
+  paragraphs.push(sectionHeader('LANGUAGES SKILLS', palette));
   for (const language of data.languages) {
-    paragraphs.push(skillBullet(language.label, language.level));
+    paragraphs.push(skillBullet(language.label, language.level, palette));
   }
 
-  paragraphs.push(sectionHeader('EDUCATION/CERTIFICATION'));
+  paragraphs.push(sectionHeader('EDUCATION/CERTIFICATION', palette));
   for (const education of data.education) {
     paragraphs.push(educationLine(education.year, education.description));
   }
