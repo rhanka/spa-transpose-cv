@@ -4,6 +4,7 @@ import { GetObjectCommand, PutObjectCommand, S3Client, type GetObjectCommandOutp
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { validateCvTheme } from './tenant-theme-validation.js';
 import {
   ensureTemplateContract,
   legacyTemplateSeedSchema,
@@ -66,7 +67,16 @@ const rawTenantConfigSchema = z.object({
   templateContractVersion: z.string().trim().min(1),
   variant: templateVariantSchema,
   active: z.boolean(),
-  theme: legacyThemeSeedSchema,
+  // Values are checked against the design system theme grammar so a tenant
+  // config cannot inject CSS through a theme value.
+  theme: legacyThemeSeedSchema.superRefine((theme, ctx) => {
+    const result = validateCvTheme(theme);
+    if (!result.ok) {
+      for (const error of result.errors) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [error.key], message: error.reason });
+      }
+    }
+  }),
   branding: tenantBrandingSchema,
   template: legacyTemplateSeedSchema.optional(),
   rendering: templateRenderingSchema.optional(),
@@ -381,6 +391,10 @@ async function loadTenantConfigFromStorage(
 
   const parsedConfig = rawTenantConfigSchema.safeParse(parsedJson);
   if (!parsedConfig.success) {
+    logger.warn(
+      { tenant: slug, issues: parsedConfig.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })) },
+      'Tenant config rejected by schema',
+    );
     throw new TenantConfigError(500, 'invalid_tenant_config_schema', `Tenant "${slug}" has an invalid config schema`);
   }
 
