@@ -20,6 +20,7 @@ import { type TokenUsage } from './cv-agent.js';
 import { getActiveProvider, getProviderConfig } from './llm/index.js';
 import { adaptRegistryToCoreProvider } from './llm/adapt-to-core.js';
 import { tenantConfigToTemplateAssets } from './tenant-template-assets.js';
+import { removeSupersededOutput } from './superseded-output.js';
 import { DEFAULT_TENANT_SLUG, getTenantConfig, getTenantTemplatePath, type TenantConfig } from './tenant-config.js';
 
 // SSE emitter type — set by the route handler
@@ -422,6 +423,20 @@ export async function runOrchestrator(sessionId: string, emitSse?: SseEmitter): 
             totalUsage.input_tokens += qa2.usage.input_tokens;
             totalUsage.output_tokens += qa2.usage.output_tokens;
             attention_trad = qa2.text;
+            if (retryResult.outputName !== result.outputName) {
+              const latest = await getMeta(sessionId);
+              const removed = await removeSupersededOutput({
+                sessionDir: join(env.DATA_DIR, sessionId),
+                previousName: result.outputName,
+                currentName: retryResult.outputName,
+                claimedByOtherFiles: (latest?.files ?? [])
+                  .filter((_, otherIdx) => otherIdx !== idx)
+                  .map((other) => other.outputName),
+              });
+              if (removed) {
+                logger.info({ sessionId, fileIndex: idx }, 'Removed output superseded by conductor retry');
+              }
+            }
             result = retryResult;
           }
         }
