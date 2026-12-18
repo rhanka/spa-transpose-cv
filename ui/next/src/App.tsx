@@ -1,4 +1,4 @@
-import { Alert, AppHeader, AppShell, Card, Container, ThemeProvider, Typography } from '@sentropic/design-system-preact';
+import { Alert, AppHeader, AppShell, Container, Hero, Stack, ThemeProvider } from '@sentropic/design-system-preact';
 import { sentTechTheme } from '@sentropic/design-system-themes';
 
 /**
@@ -9,25 +9,23 @@ import { sentTechTheme } from '@sentropic/design-system-themes';
 export function App() {
   return (
     <ThemeProvider theme={sentTechTheme}>
-      {/* design-system-preact 0.1.0: the site variant renders `topChrome ?? children`,
-          so the header goes in children with the page (reported to ds for 0.2.0). */}
-      <AppShell variant="site">
-        <AppHeader brandName="Sent-Tech" productName="Transpose CV" brandHref="/next/" />
-        <main>
-          <Container size="md" padding>
-            <Card>
-              <Typography as="h1" variant="h2">
-                Nouvelle interface
-              </Typography>
-              <Typography as="p" tone="muted">
-                Aperçu en construction de l'interface sur le design system. L'application en service reste
-                disponible à l'adresse habituelle.
-              </Typography>
+      <AppShell
+        variant="site"
+        topChrome={<AppHeader brandName="Sent-Tech" productName="Transpose CV" brandHref="/next/" />}
+        main={
+          <Stack as="main" gap={6}>
+            <Hero
+              size="compact"
+              align="start"
+              title="Nouvelle interface"
+              subtitle="Aperçu en construction de l'interface sur le design system. L'application en service reste disponible à l'adresse habituelle."
+            />
+            <Container size="md" padding>
               <Alert tone="info" title="Aperçu" message="Les pages arrivent une à une ; rien ici n'envoie de CV." />
-            </Card>
-          </Container>
-        </main>
-      </AppShell>
+            </Container>
+          </Stack>
+        }
+      />
     </ThemeProvider>
   );
 }
