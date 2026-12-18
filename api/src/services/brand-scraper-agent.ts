@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isSafeFontFamily, validateCvTheme } from './tenant-theme-validation.js';
 
 const USER_AGENT = 'spa-transpose-cv-brand-scraper/1.0 (+https://cv.sent-tech.ca)';
 const FETCH_TIMEOUT_MS = 15_000;
@@ -54,7 +55,14 @@ export const brandThemeSchema = z.object({
   fontHeading: z.string().trim().min(1),
   fontBody: z.string().trim().min(1),
   borderRadius: z.string().trim().min(1),
-}).strict();
+}).strict().superRefine((theme, ctx) => {
+  const result = validateCvTheme(theme);
+  if (!result.ok) {
+    for (const error of result.errors) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [error.key], message: error.reason });
+    }
+  }
+});
 
 export type BrandTheme = z.infer<typeof brandThemeSchema>;
 
@@ -423,7 +431,11 @@ export async function scrapeBrandTheme(sourceUrl: string): Promise<BrandScrapeRe
   const fonts = unique([
     ...extractFontFamilies(html),
     ...extractFontFamilies(cssCorpus),
-  ]).slice(0, 12);
+  ])
+    // Font names come from an arbitrary website: keep only those the design
+    // system font-stack grammar accepts, so they are safe in CSS.
+    .filter(isSafeFontFamily)
+    .slice(0, 12);
 
   const mappedColors = selectThemeColors({
     metaThemeColor,
