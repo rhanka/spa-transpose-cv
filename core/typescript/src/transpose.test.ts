@@ -348,8 +348,12 @@ describe('transpose()', () => {
     expect(cv.errors).toEqual([]);
 
     const documentXml = await readDocumentXml(cv.outputDocx);
-    expect(documentXml).toContain('w:fill="E6E6E6"');
-    expect(documentXml).toContain('w:color w:val="7030A0"');
+    // Colours come from the contract style tokens (client-a fixture), not
+    // from the historical hard-coded purple/grey.
+    expect(documentXml).toContain('w:fill="E9EEF4"');
+    expect(documentXml).toContain('w:color w:val="0F2137"');
+    expect(documentXml).not.toContain('7030A0');
+    expect(documentXml).not.toContain('E6E6E6');
     expect(documentXml).toContain('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="3"/></w:numPr>');
   }, 30_000);
 
