@@ -63,9 +63,10 @@ import type {
 
 const DEFAULT_MAX_TOKENS = 16_000;
 
-// FinOps overlays are placeholders carried from the closest previous model
-// (Gemini 3.8 Flash) because no price/CO2 source exists for Muse Ember yet.
-// TODO(finops): re-source cost + CO2 per model (see CO2_METHODOLOGY.md).
+// FinOps overlays: price re-sourced on 2026-12-19 from third-party price
+// trackers (unverified against the vendor page); the CO2 value is still a
+// placeholder carried over from the previous model (Gemini 3.8 Flash).
+// TODO(finops): re-source CO2 per model (see CO2_METHODOLOGY.md).
 export const MUSE_PROVIDER_CONFIG: LlmProviderConfig = {
   id: 'muse',
   modelId: 'muse-ember-1.0',
