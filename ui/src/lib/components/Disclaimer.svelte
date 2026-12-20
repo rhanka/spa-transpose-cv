@@ -50,7 +50,7 @@
               <li><strong>GPT-6 Luna</strong> (OpenAI) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Claude Sonnet 5.5</strong> (Anthropic) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Command A Reasoning</strong> (Cohere) &mdash; Canada, États-Unis ou Royaume-Uni ; vos données peuvent servir à la recherche et à l’entraînement de Cohere</li>
-              <li><strong>Gemini 4 Hydrogen</strong> (Google) &mdash; sans région garantie ; pas d’entraînement</li>
+              <li><strong>Gemini 4 Helium</strong> (Google) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Muse Ember 1.0</strong> (Meta) &mdash; lieu non publié ; vos données peuvent servir à entraîner les modèles de Meta</li>
             </ul>
             <p>Chaque fournisseur peut conserver les échanges pour une durée limitée, notamment pour détecter les abus.</p>

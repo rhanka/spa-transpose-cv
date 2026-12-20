@@ -98,7 +98,7 @@ const PROVIDER_META: Record<ProviderId, LlmProviderConfig> = {
   anthropic: { id: 'anthropic', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', costPer1MInput: 2, costPer1MOutput: 10, co2ePer1kOutput: 8.75 },
   openai: { id: 'openai', modelId: 'gpt-6-luna', label: 'GPT-6 Luna', costPer1MInput: 0.10, costPer1MOutput: 0.50, co2ePer1kOutput: 1.44 },
   mistral: { id: 'mistral', modelId: 'mistral-5-nano', label: 'Mistral 5 Nano', costPer1MInput: 0.105, costPer1MOutput: 0.30, co2ePer1kOutput: 0.51 },
-  gemini: { id: 'gemini', modelId: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', costPer1MInput: 1.50, costPer1MOutput: 7.50, co2ePer1kOutput: 8.10 },
+  gemini: { id: 'gemini', modelId: 'gemini-4-helium', label: 'Gemini 4 Helium', costPer1MInput: 1.50, costPer1MOutput: 7.50, co2ePer1kOutput: 8.10 },
   cohere: { id: 'cohere', modelId: 'command-a-reasoning-08-2025', label: 'Command A Reasoning', costPer1MInput: 2.5, costPer1MOutput: 10, co2ePer1kOutput: 20.0 },
   muse: { id: 'muse', modelId: 'muse-ember-1.0', label: 'Muse Ember 1.0', costPer1MInput: 0.10, costPer1MOutput: 0.50, co2ePer1kOutput: 8.10 },
 };

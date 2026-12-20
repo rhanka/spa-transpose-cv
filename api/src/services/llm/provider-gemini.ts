@@ -6,8 +6,8 @@ const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 export class GeminiProvider implements LlmProvider {
   readonly config: LlmProviderConfig = {
     id: 'gemini',
-    modelId: 'gemini-4-hydrogen',
-    label: 'Gemini 4 Hydrogen',
+    modelId: 'gemini-4-helium',
+    label: 'Gemini 4 Helium',
     costPer1MInput: 1.50,
     costPer1MOutput: 7.50,
     co2ePer1kOutput: 8.10,
