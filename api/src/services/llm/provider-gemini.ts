@@ -6,8 +6,10 @@ const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 export class GeminiProvider implements LlmProvider {
   readonly config: LlmProviderConfig = {
     id: 'gemini',
-    modelId: 'gemini-4-hydrogen',
-    label: 'Gemini 4 Hydrogen',
+    modelId: 'gemini-3.8-flash',
+    label: 'Gemini 3.8 Flash',
+    // Standard paid rate per third-party price trackers; an introductory
+    // 0.75/3.75 rate runs until 2026-12-31.
     costPer1MInput: 1.50,
     costPer1MOutput: 7.50,
     co2ePer1kOutput: 8.10,
@@ -40,7 +42,7 @@ export class GeminiProvider implements LlmProvider {
       };
     } else {
       // A request that does not ask for reasoning must not spend its output
-      // budget on thinking: Gemini 4 models think by default and can exhaust a
+      // budget on thinking: Gemini 3.8 Flash models think by default and can exhaust a
       // small maxOutputTokens before producing any answer text.
       (body.generationConfig as Record<string, unknown>).thinkingConfig = { thinkingBudget: 0 };
     }
