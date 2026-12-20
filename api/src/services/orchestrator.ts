@@ -23,9 +23,11 @@ import { tenantConfigToTemplateAssets } from './tenant-template-assets.js';
 import { removeSupersededOutput } from './superseded-output.js';
 import { DEFAULT_TENANT_SLUG, getTenantConfig, getTenantTemplatePath, type TenantConfig } from './tenant-config.js';
 
-// Models that always reason (e.g. mistral-5-nano) consume part of the output
-// budget in reasoning; 1024 left no room for the answer and silently disabled QA.
-const CONDUCTOR_QA_MAX_TOKENS = 8192;
+// Models that always reason (e.g. mistral-5-nano, measured 6.3k-7.6k reasoning
+// tokens on one CV's QA call) consume most of the output budget in reasoning;
+// 1024 and then 8192 left no room for the answer and silently disabled QA.
+// This is a cap, not a target: models that do not reason stop early.
+const CONDUCTOR_QA_MAX_TOKENS = 32768;
 
 // SSE emitter type — set by the route handler
 export type SseEmitter = (fileIndex: number, event: SseEvent) => void;
