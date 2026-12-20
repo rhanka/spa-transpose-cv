@@ -21,6 +21,7 @@ import { getActiveProvider, getProviderConfig } from './llm/index.js';
 import { adaptRegistryToCoreProvider } from './llm/adapt-to-core.js';
 import { tenantConfigToTemplateAssets } from './tenant-template-assets.js';
 import { removeSupersededOutput } from './superseded-output.js';
+import { buildQaUserPrompt } from './qa-user-prompt.js';
 import { DEFAULT_TENANT_SLUG, getTenantConfig, getTenantTemplatePath, type TenantConfig } from './tenant-config.js';
 
 // Models that always reason (e.g. mistral-5-nano, measured 6.3k-7.6k reasoning
@@ -261,6 +262,7 @@ async function conductorValidate(
   emitSse?: SseEmitter,
   extraInstruction?: string,
   providerId?: string,
+  userRequest?: string,
 ): Promise<{ text: string; usage: TokenUsage }> {
   const sessionDir = join(env.DATA_DIR, sessionId);
   const encOutputPath = join(sessionDir, 'outputs', `${outputName}.enc`);
@@ -299,6 +301,7 @@ Check:
 - Achievements: from source only, no fabrication
 - Skill descriptions: descriptive format, not tool lists
 - Experience durations (>Ny): plausible vs career dates
+- Output language: same as the language requested in USER REQUEST; if USER REQUEST does not ask for a language, same language as SOURCE TEXT. Ignore fixed template section labels, proper nouns, company names and product/technology names. On a mismatch, name the expected and the actual language and mark it **error to fix** (e.g. "Output is English instead of French — **error to fix**")
 
 IMPORTANT: Skill bullet descriptions are THEMATIC SYNTHESES of the entire career. They intentionally combine and rephrase tech from multiple roles. A specific tool appearing in a skill synthesis but not verbatim in a single role is NOT an error — it may come from another role or be a reasonable grouping. Only flag a technology as fabricated if it appears NOWHERE in the entire source CV.
 
@@ -309,7 +312,14 @@ Acceptable restructuring (combining roles, inferring achievements from task desc
 If no significant issue: — RAS
 
 Each bullet: 1 short sentence, max 10 words. Markdown.`;
-    const qaUserPrompt = `${extraInstruction ? extraInstruction + '\n\n' : ''}SOURCE FILE: ${originalName}\n\nSOURCE TEXT:\n${sourceText}\n\n---\n\nGENERATED OUTPUT TEXT:\n${outputText}${structErrors.length > 0 ? `\n\nSTRUCTURAL VALIDATION ERRORS: ${structErrors.join('; ')}` : ''}`;
+    const qaUserPrompt = buildQaUserPrompt({
+      extraInstruction,
+      userRequest,
+      originalName,
+      sourceText,
+      outputText,
+      structErrors,
+    });
 
     const provider = await getActiveProvider(providerId);
     const qaResult = await provider.generate({
@@ -397,6 +407,7 @@ export async function runOrchestrator(sessionId: string, emitSse?: SseEmitter): 
           emitSse,
           undefined,
           sessionProvider,
+          meta.prompt,
         );
         totalUsage.input_tokens += qaResult.usage.input_tokens;
         totalUsage.output_tokens += qaResult.usage.output_tokens;
@@ -425,6 +436,7 @@ export async function runOrchestrator(sessionId: string, emitSse?: SseEmitter): 
               sessionId, idx, sessionKey, tenantConfig, f.originalName, retryResult.outputName, retryResult.sourceText, emitSse,
               `This is a SECOND review after a fix attempt. Your previous review may have had false positives (e.g., a tech appearing in skill syntheses sourced from another role). Be MORE LENIENT: only flag issues you are CERTAIN about. If fixed, return "— RAS".`,
               sessionProvider,
+              meta.prompt,
             );
             totalUsage.input_tokens += qa2.usage.input_tokens;
             totalUsage.output_tokens += qa2.usage.output_tokens;

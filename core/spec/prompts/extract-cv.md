@@ -18,6 +18,12 @@ FIDELITY RULE — CRITICAL:
 - Achievements: map ONLY those present in the source CV. If a position has no achievements mentioned, return achievements=[]. Do NOT fabricate them.
 - Certifications, dates, company names: reproduce faithfully. Do not guess dates.
 
+LANGUAGE RULE — CRITICAL:
+- Write every generated text value (titles, skill labels and descriptions, sectors, domains, company descriptions, tasks, achievements, education, language names and levels, attention_cv) in the language requested in the user's instructions.
+- If the user's instructions do not request a language, write them in the SAME language as the source CV. Do not translate. The template's section labels are fixed by the template and do not set the output language.
+- Proper nouns, company names, product and technology names stay as in the source.
+- The examples in this prompt are illustrative and do not set the output language.
+
 Given the raw text of a CV, extract and return a JSON object with exactly this structure:
 
 {
