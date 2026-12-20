@@ -89,17 +89,18 @@ export async function listAvailableProviders(
 }
 
 /** Static metadata — avoids instantiating providers just to list them */
-// FinOps overlays (costPer1M*, co2ePer1kOutput) are carried over from the previous
-// model generation and are STALE after the 2026-12 model swap (sonnet-5-5, gpt-6-luna,
-// gemini-4-hydrogen, muse-ember-1.0). TODO(finops): re-source cost + CO2 per model
-// (see CO2_METHODOLOGY.md).
+// FinOps: costs re-sourced on 2026-12-19 (Anthropic from its official pricing
+// page; the others from third-party price trackers, unverified against the
+// vendor page; Mistral 5 Nano is a preview and its price can change). CO2
+// overlays are still carried over from the previous model generation and
+// remain stale — TODO(finops): re-source CO2 per model (see CO2_METHODOLOGY.md).
 const PROVIDER_META: Record<ProviderId, LlmProviderConfig> = {
-  anthropic: { id: 'anthropic', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', costPer1MInput: 3, costPer1MOutput: 15, co2ePer1kOutput: 8.75 },
-  openai: { id: 'openai', modelId: 'gpt-6-luna', label: 'GPT-6 Luna', costPer1MInput: 0.5, costPer1MOutput: 2, co2ePer1kOutput: 1.44 },
-  mistral: { id: 'mistral', modelId: 'mistral-small-2603', label: 'Mistral Small 4', costPer1MInput: 0.15, costPer1MOutput: 0.6, co2ePer1kOutput: 0.51 },
-  gemini: { id: 'gemini', modelId: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', costPer1MInput: 1.25, costPer1MOutput: 10, co2ePer1kOutput: 8.10 },
+  anthropic: { id: 'anthropic', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', costPer1MInput: 2, costPer1MOutput: 10, co2ePer1kOutput: 8.75 },
+  openai: { id: 'openai', modelId: 'gpt-6-luna', label: 'GPT-6 Luna', costPer1MInput: 0.10, costPer1MOutput: 0.50, co2ePer1kOutput: 1.44 },
+  mistral: { id: 'mistral', modelId: 'mistral-5-nano', label: 'Mistral 5 Nano', costPer1MInput: 0.105, costPer1MOutput: 0.30, co2ePer1kOutput: 0.51 },
+  gemini: { id: 'gemini', modelId: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', costPer1MInput: 1.50, costPer1MOutput: 7.50, co2ePer1kOutput: 8.10 },
   cohere: { id: 'cohere', modelId: 'command-a-reasoning-08-2025', label: 'Command A Reasoning', costPer1MInput: 2.5, costPer1MOutput: 10, co2ePer1kOutput: 20.0 },
-  muse: { id: 'muse', modelId: 'muse-ember-1.0', label: 'Muse Ember 1.0', costPer1MInput: 1.25, costPer1MOutput: 10, co2ePer1kOutput: 8.10 },
+  muse: { id: 'muse', modelId: 'muse-ember-1.0', label: 'Muse Ember 1.0', costPer1MInput: 0.10, costPer1MOutput: 0.50, co2ePer1kOutput: 8.10 },
 };
 
 // --- Auto-register providers (lazy imports) ---

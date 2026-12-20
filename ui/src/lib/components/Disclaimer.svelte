@@ -46,7 +46,7 @@
           <div class="mt-2 space-y-2">
             <p>Lieu de traitement et usage pour l’entraînement, selon le fournisseur :</p>
             <ul class="list-disc pl-5 space-y-0.5">
-              <li><strong>Mistral Small 4</strong> (Mistral AI) &mdash; Union européenne ; pas d’entraînement</li>
+              <li><strong>Mistral 5 Nano</strong> (Mistral AI) &mdash; Union européenne ; pas d’entraînement</li>
               <li><strong>GPT-6 Luna</strong> (OpenAI) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Claude Sonnet 5.5</strong> (Anthropic) &mdash; sans région garantie ; pas d’entraînement</li>
               <li><strong>Command A Reasoning</strong> (Cohere) &mdash; Canada, États-Unis ou Royaume-Uni ; vos données peuvent servir à la recherche et à l’entraînement de Cohere</li>

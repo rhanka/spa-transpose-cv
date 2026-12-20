@@ -70,8 +70,8 @@ export const MUSE_PROVIDER_CONFIG: LlmProviderConfig = {
   id: 'muse',
   modelId: 'muse-ember-1.0',
   label: 'Muse Ember 1.0',
-  costPer1MInput: 1.25,
-  costPer1MOutput: 10,
+  costPer1MInput: 0.10,
+  costPer1MOutput: 0.50,
   co2ePer1kOutput: 8.1,
 };
 

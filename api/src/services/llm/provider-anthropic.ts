@@ -17,8 +17,8 @@ export class AnthropicProvider implements LlmProvider {
     id: 'anthropic',
     modelId: 'claude-sonnet-5-5',
     label: 'Claude Sonnet 5.5',
-    costPer1MInput: 3,
-    costPer1MOutput: 15,
+    costPer1MInput: 2,
+    costPer1MOutput: 10,
     co2ePer1kOutput: 8.75,
   };
 

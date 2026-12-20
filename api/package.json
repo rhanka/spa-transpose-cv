@@ -15,7 +15,7 @@
     "@hono/node-server": "^2.1.6",
     "@mistralai/mistralai": "^1.5.0",
     "@sentropic/design-system-themes": "^0.23.0",
-    "@sentropic/llm-mesh": "^0.38.13",
+    "@sentropic/llm-mesh": "^0.38.19",
     "@simplewebauthn/server": "^13.3.3",
     "@types/nodemailer": "^8.0.0",
     "@xmldom/xmldom": "^0.8.15",
