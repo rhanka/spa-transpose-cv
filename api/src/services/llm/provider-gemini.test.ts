@@ -45,6 +45,23 @@ test('GeminiProvider disables thinking when reasoning is not requested', async (
   }
 });
 
+test('GeminiProvider disables thinking when neither reasoning nor response format is requested (mesh-client-bridge shape)', async () => {
+  const capture: FetchCapture = { requestBody: undefined };
+  const restoreFetch = stubFetch(capture);
+
+  try {
+    await new GeminiProvider().generate({
+      system: 'system',
+      userMessage: 'user',
+      maxTokens: 8192,
+    });
+
+    assert.deepEqual(generationConfigOf(capture).thinkingConfig, { thinkingBudget: 0 });
+  } finally {
+    restoreFetch();
+  }
+});
+
 test('GeminiProvider requests JSON mime type and disables thinking when responseFormat is json', async () => {
   const capture: FetchCapture = { requestBody: undefined };
   const restoreFetch = stubFetch(capture);
@@ -55,6 +72,27 @@ test('GeminiProvider requests JSON mime type and disables thinking when response
       userMessage: 'user',
       maxTokens: 123,
       responseFormat: 'json',
+    });
+
+    const generationConfig = generationConfigOf(capture);
+    assert.equal(generationConfig.responseMimeType, 'application/json');
+    assert.deepEqual(generationConfig.thinkingConfig, { thinkingBudget: 0 });
+  } finally {
+    restoreFetch();
+  }
+});
+
+test('GeminiProvider requests JSON mime type and disables thinking when responseFormat is json and reasoning is enabled (extraction shape)', async () => {
+  const capture: FetchCapture = { requestBody: undefined };
+  const restoreFetch = stubFetch(capture);
+
+  try {
+    await new GeminiProvider().generate({
+      system: 'system',
+      userMessage: 'user',
+      maxTokens: 123,
+      responseFormat: 'json',
+      enableReasoning: true,
     });
 
     const generationConfig = generationConfigOf(capture);
@@ -77,9 +115,28 @@ test('GeminiProvider enables thoughts with a positive budget when reasoning is r
       enableReasoning: true,
     });
 
-    const thinkingConfig = generationConfigOf(capture).thinkingConfig as Record<string, unknown>;
-    assert.equal(thinkingConfig.includeThoughts, true);
-    assert.ok(typeof thinkingConfig.thinkingBudget === 'number' && thinkingConfig.thinkingBudget > 0);
+    const generationConfig = generationConfigOf(capture);
+    assert.deepEqual(generationConfig.thinkingConfig, { thinkingBudget: 8192, includeThoughts: true });
+  } finally {
+    restoreFetch();
+  }
+});
+
+test('GeminiProvider forwards an explicit reasoning budget', async () => {
+  const capture: FetchCapture = { requestBody: undefined };
+  const restoreFetch = stubFetch(capture);
+
+  try {
+    await new GeminiProvider().generate({
+      system: 'system',
+      userMessage: 'user',
+      maxTokens: 123,
+      enableReasoning: true,
+      reasoningBudget: 2048,
+    });
+
+    const generationConfig = generationConfigOf(capture);
+    assert.deepEqual(generationConfig.thinkingConfig, { thinkingBudget: 2048, includeThoughts: true });
   } finally {
     restoreFetch();
   }
