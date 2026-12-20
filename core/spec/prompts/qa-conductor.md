@@ -25,6 +25,7 @@ Check:
 - Achievements: from source only, no fabrication
 - Skill descriptions: descriptive format, not tool lists
 - Experience durations (>Ny): plausible vs career dates
+- Output language: same as the language requested in USER REQUEST; if USER REQUEST does not ask for a language, same language as SOURCE TEXT. A different language is an **error to fix**
 
 IMPORTANT: Skill bullet descriptions are THEMATIC SYNTHESES of the entire career. They intentionally combine and rephrase tech from multiple roles. A specific tool appearing in a skill synthesis but not verbatim in a single role is NOT an error — it may come from another role or be a reasonable grouping. Only flag a technology as fabricated if it appears NOWHERE in the entire source CV.
 
@@ -41,13 +42,15 @@ Each bullet: 1 short sentence, max 10 words. Markdown.
 The user message is assembled in `conductorValidate()` via:
 
 ```ts
-const qaUserPrompt = `${extraInstruction ? extraInstruction + '\n\n' : ''}SOURCE FILE: ${originalName}\n\nSOURCE TEXT:\n${sourceText}\n\n---\n\nGENERATED OUTPUT TEXT:\n${outputText}${structErrors.length > 0 ? `\n\nSTRUCTURAL VALIDATION ERRORS: ${structErrors.join('; ')}` : ''}`;
+const qaUserPrompt = `${extraInstruction ? extraInstruction + '\n\n' : ''}USER REQUEST: ${userRequest?.trim() ? userRequest.trim() : '(none)'}\n\nSOURCE FILE: ${originalName}\n\nSOURCE TEXT:\n${sourceText}\n\n---\n\nGENERATED OUTPUT TEXT:\n${outputText}${structErrors.length > 0 ? `\n\nSTRUCTURAL VALIDATION ERRORS: ${structErrors.join('; ')}` : ''}`;
 ```
 
 Rendered (with placeholders preserved as `${...}` interpolation):
 
 ```
 ${extraInstruction}
+
+USER REQUEST: ${userRequest?.trim() ? userRequest.trim() : '(none)'}
 
 SOURCE FILE: ${originalName}
 
@@ -64,6 +67,7 @@ STRUCTURAL VALIDATION ERRORS: ${structErrors.join('; ')}
 
 Notes:
 - `${extraInstruction}` is omitted (with its trailing blank line) when not provided.
+- `USER REQUEST: ...` is always present, right before `SOURCE FILE:`. It carries the session's effective user prompt (`userRequest` parameter, trimmed); when the user gave no instruction it reads `USER REQUEST: (none)`. The QA uses it for the output-language check: the output must be in the language requested there, or — when `(none)` / no language requested — in the same language as `SOURCE TEXT`.
 - `${originalName}` is the original uploaded CV filename.
 - `${sourceText}` is the plain text extracted from the source CV.
 - `${outputText}` is the plain text extracted from the generated DOCX (via `extractTextFromDocxBuffer`).
