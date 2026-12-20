@@ -75,7 +75,7 @@ Notes:
 provider.generate({
   system: qaSystemPrompt,
   userMessage: qaUserPrompt,
-  maxTokens: 1024,
+  maxTokens: 32768,
   enableReasoning: false,
 });
 ```

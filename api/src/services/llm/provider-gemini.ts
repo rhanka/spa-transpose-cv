@@ -38,6 +38,11 @@ export class GeminiProvider implements LlmProvider {
         thinkingBudget: req.reasoningBudget ?? 8192,
         includeThoughts: true,
       };
+    } else {
+      // A request that does not ask for reasoning must not spend its output
+      // budget on thinking: Gemini 4 models think by default and can exhaust a
+      // small maxOutputTokens before producing any answer text.
+      (body.generationConfig as Record<string, unknown>).thinkingConfig = { thinkingBudget: 0 };
     }
     return body;
   }
