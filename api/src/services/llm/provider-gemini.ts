@@ -8,8 +8,8 @@ export class GeminiProvider implements LlmProvider {
     id: 'gemini',
     modelId: 'gemini-4-hydrogen',
     label: 'Gemini 4 Hydrogen',
-    costPer1MInput: 1.25,
-    costPer1MOutput: 10,
+    costPer1MInput: 1.50,
+    costPer1MOutput: 7.50,
     co2ePer1kOutput: 8.10,
   };
 

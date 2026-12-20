@@ -53,7 +53,7 @@ test('listAvailableProviders: keeps the API-key providers and lists muse last', 
       providers.map((provider) => provider.id),
       ['mistral', 'anthropic', 'muse'],
     );
-    assert.equal(providers[0]?.modelId, 'mistral-small-2603');
+    assert.equal(providers[0]?.modelId, 'mistral-5-nano');
     assert.equal(providers[1]?.modelId, 'claude-sonnet-5-5');
     assert.equal(providers[2]?.modelId, 'muse-ember-1.0');
     assert.equal(providers[2]?.label, 'Muse Ember 1.0');

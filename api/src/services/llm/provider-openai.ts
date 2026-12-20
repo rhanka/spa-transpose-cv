@@ -17,8 +17,8 @@ export class OpenAIProvider implements LlmProvider {
     id: 'openai',
     modelId: 'gpt-6-luna',
     label: 'GPT-6 Luna',
-    costPer1MInput: 0.5,
-    costPer1MOutput: 2,
+    costPer1MInput: 0.10,
+    costPer1MOutput: 0.50,
     co2ePer1kOutput: 1.44,
   };
 

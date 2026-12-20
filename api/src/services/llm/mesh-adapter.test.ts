@@ -37,10 +37,10 @@ import type {
 
 const MISTRAL_CONFIG: LlmProviderConfig = {
   id: 'mistral',
-  modelId: 'mistral-small-2603',
-  label: 'Mistral Small 4',
-  costPer1MInput: 0.15,
-  costPer1MOutput: 0.6,
+  modelId: 'mistral-5-nano',
+  label: 'Mistral 5 Nano',
+  costPer1MInput: 0.105,
+  costPer1MOutput: 0.30,
   co2ePer1kOutput: 0.51,
 };
 
@@ -83,9 +83,9 @@ test('toMeshRequest: maps system + user prompt to messages[]', () => {
     userMessage: 'user-prompt',
     maxTokens: 1234,
   };
-  const out = toMeshRequest(req, 'mistral', 'mistral-small-2603');
+  const out = toMeshRequest(req, 'mistral', 'mistral-5-nano');
   assert.equal(out.providerId, 'mistral');
-  assert.equal(out.modelId, 'mistral-small-2603');
+  assert.equal(out.modelId, 'mistral-5-nano');
   assert.equal(out.maxOutputTokens, 1234);
   assert.deepEqual(out.messages, [
     { role: 'system', content: 'sys-prompt' },
@@ -125,7 +125,7 @@ test('toMeshRequest: reasoningBudget without enableReasoning still goes to provi
   const out = toMeshRequest(
     { system: 's', userMessage: 'u', maxTokens: 100, reasoningBudget: 2048 },
     'mistral',
-    'mistral-small-2603',
+    'mistral-5-nano',
   );
   assert.equal(out.reasoning, undefined);
   assert.deepEqual(out.providerOptions, { reasoningBudget: 2048 });
@@ -135,7 +135,7 @@ test("toMeshRequest: responseFormat 'json' maps to json-object", () => {
   const out = toMeshRequest(
     { system: 's', userMessage: 'u', maxTokens: 100, responseFormat: 'json' },
     'mistral',
-    'mistral-small-2603',
+    'mistral-5-nano',
   );
   assert.deepEqual(out.responseFormat, { type: 'json-object' });
 });
@@ -146,7 +146,7 @@ test('fromMeshResponse: maps text + camelCase usage to snake_case', () => {
   const meshResp: GenerateResponse = {
     id: 'r1',
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     message: { role: 'assistant', content: 'final-text' },
     text: 'final-text',
     toolCalls: [],
@@ -162,7 +162,7 @@ test('fromMeshResponse: missing usage falls back to zeros (done.usage optional)'
   const meshResp: GenerateResponse = {
     id: 'r2',
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     message: { role: 'assistant', content: 'x' },
     text: 'x',
     toolCalls: [],
@@ -177,7 +177,7 @@ test('fromMeshResponse: missing usage falls back to zeros (done.usage optional)'
 test('meshRequestToLocalRequest: extracts system + user from string content', () => {
   const meshReq: GenerateRequest = {
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     messages: [
       { role: 'system', content: 'sys' },
       { role: 'user', content: 'usr' },
@@ -195,7 +195,7 @@ test('meshRequestToLocalRequest: extracts system + user from string content', ()
 test('meshRequestToLocalRequest: extracts text content parts from arrays', () => {
   const meshReq: GenerateRequest = {
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     messages: [
       { role: 'system', content: [{ type: 'text', text: 'sys' }] },
       {
@@ -233,7 +233,7 @@ test('meshRequestToLocalRequest: reasoning effort != none -> enableReasoning, bu
 test("meshRequestToLocalRequest: json-object responseFormat -> 'json'", () => {
   const meshReq: GenerateRequest = {
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     messages: [
       { role: 'system', content: 's' },
       { role: 'user', content: 'u' },
@@ -248,7 +248,7 @@ test("meshRequestToLocalRequest: json-object responseFormat -> 'json'", () => {
 test('meshRequestToLocalRequest: throws when no system message', () => {
   const meshReq: GenerateRequest = {
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     messages: [{ role: 'user', content: 'u' }],
     maxOutputTokens: 100,
   };
@@ -263,7 +263,7 @@ test('localResponseToMeshResponse: text and usage round-trip', () => {
   const out = localResponseToMeshResponse(local, MISTRAL_CONFIG);
   assert.equal(out.text, 'hi');
   assert.equal(out.providerId, 'mistral');
-  assert.equal(out.modelId, 'mistral-small-2603');
+  assert.equal(out.modelId, 'mistral-5-nano');
   assert.equal(out.finishReason, 'stop');
   assert.deepEqual(out.usage, { inputTokens: 3, outputTokens: 4 });
 });
@@ -275,7 +275,7 @@ test('LocalProviderClient.generate: delegates to local provider', async () => {
   const client = new LocalProviderClient(local);
   const meshReq: GenerateRequest = {
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     messages: [
       { role: 'system', content: 'sys' },
       { role: 'user', content: 'usr' },
@@ -300,7 +300,7 @@ test('LocalProviderClient.stream: emits reasoning_delta + content_delta + done',
   const client = new LocalProviderClient(local);
   const streamReq: StreamRequest = {
     providerId: 'mistral',
-    modelId: 'mistral-small-2603',
+    modelId: 'mistral-5-nano',
     messages: [
       { role: 'system', content: 's' },
       { role: 'user', content: 'u' },
@@ -504,8 +504,8 @@ test('anthropic: MeshLlmProvider serves the API-key path for the anthropic provi
     id: 'anthropic',
     modelId: 'claude-sonnet-5-5',
     label: 'Claude Sonnet 5.5',
-    costPer1MInput: 3,
-    costPer1MOutput: 15,
+    costPer1MInput: 2,
+    costPer1MOutput: 10,
     co2ePer1kOutput: 8.75,
   };
   assert.ok(
