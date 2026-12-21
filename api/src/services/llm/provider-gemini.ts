@@ -8,8 +8,8 @@ export class GeminiProvider implements LlmProvider {
     id: 'gemini',
     modelId: 'gemini-3.8-flash',
     label: 'Gemini 3.8 Flash',
-    // Standard paid rate per third-party price trackers; an introductory
-    // 0.75/3.75 rate runs until 2026-12-31.
+    // Keep in sync with PROVIDER_META.gemini in ./registry.ts (includes the
+    // pricing note and post-2026-12-31 verification reminder).
     costPer1MInput: 1.50,
     costPer1MOutput: 7.50,
     co2ePer1kOutput: 8.10,
@@ -42,8 +42,8 @@ export class GeminiProvider implements LlmProvider {
       };
     } else {
       // A request that does not ask for reasoning must not spend its output
-      // budget on thinking: Gemini 3.8 Flash models think by default and can exhaust a
-      // small maxOutputTokens before producing any answer text.
+      // budget on thinking: Gemini 4 models think by default (measured 2026-12-20)
+      // and can exhaust a small maxOutputTokens before producing any answer text.
       (body.generationConfig as Record<string, unknown>).thinkingConfig = { thinkingBudget: 0 };
     }
     return body;

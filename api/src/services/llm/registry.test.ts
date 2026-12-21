@@ -48,15 +48,21 @@ test('listAvailableProviders: keeps the API-key providers and lists muse last', 
   await withClearedKeys(async () => {
     env.MISTRAL_API_KEY = 'test-key';
     env.ANTHROPIC_API_KEY = 'test-key';
+    env.GEMINI_API_KEY = 'test-key';
     const providers = await listAvailableProviders({ museAvailable: async () => true });
     assert.deepEqual(
       providers.map((provider) => provider.id),
-      ['mistral', 'anthropic', 'muse'],
+      ['mistral', 'anthropic', 'gemini', 'muse'],
     );
     assert.equal(providers[0]?.modelId, 'mistral-5-nano');
     assert.equal(providers[1]?.modelId, 'claude-sonnet-5-5');
-    assert.equal(providers[2]?.modelId, 'muse-ember-1.0');
-    assert.equal(providers[2]?.label, 'Muse Ember 1.0');
+    assert.equal(providers[2]?.modelId, 'gemini-3.8-flash');
+    assert.equal(providers[2]?.label, 'Gemini 3.8 Flash');
+    assert.equal(providers[2]?.costPer1MInput, 1.5);
+    assert.equal(providers[2]?.costPer1MOutput, 7.5);
+    assert.equal(providers[2]?.co2ePer1kOutput, 8.1);
+    assert.equal(providers[3]?.modelId, 'muse-ember-1.0');
+    assert.equal(providers[3]?.label, 'Muse Ember 1.0');
   });
 });
 

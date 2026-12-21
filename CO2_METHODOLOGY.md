@@ -46,7 +46,7 @@ Scaling rule (confirmed by Mistral report): "impacts are roughly proportional to
 | **GPT-5.6 Luna** | ~8B | 0.065 | 0.004 | 390 | **1.44** |
 | **Claude Sonnet 5** | ~70B | 0.57 | 0.032 | 270 | **8.75** |
 | **Command A Reasoning** | ~111B | 0.90 | 0.051 | 390 | **20.0** |
-| **Gemini 3.8 Flash** | ~175B (values carried over from Gemini 4 Hydrogen) | 1.42 | 0.081 | 100 | **8.10** |
+| **Gemini 3.8 Flash** | ~175B (values unchanged, carried over from the previous Gemini generation - stale, see banner) | 1.42 | 0.081 | 100 | **8.10** |
 
 ## LED Equivalence
 
@@ -64,7 +64,7 @@ Formula: `LED_minutes = gCO2_total / 0.5 * 60`
 |-------|-----------|----------------|
 | Mistral 5 Nano (carried over from Mistral Small 4) | ~4g | ~8h LED |
 | GPT-5.6 Luna | ~12g | ~24h LED |
-| Gemini 3.8 Flash (carried over from Gemini 4 Hydrogen) | ~65g | ~5.4j LED |
+| Gemini 3.8 Flash (values unchanged, carried over from the previous Gemini generation - stale, see banner) | ~65g | ~5.4j LED |
 | Claude Sonnet 5 | ~70g | ~5.8j LED |
 | Command A Reasoning | ~160g | ~13.3j LED |
 
@@ -74,4 +74,4 @@ Formula: `LED_minutes = gCO2_total / 0.5 * 60`
 - Price is NOT used as compute proxy — model size ratio is more reliable.
 - Reasoning/thinking tokens are counted as output tokens in the CO2 calculation.
 - These are lifecycle estimates (training amortized + inference), per the Mistral methodology.
-- Last updated: 2026-12-20 (Gemini row renamed to Gemini 3.8 Flash, values carried over from Gemini 4 Hydrogen)
+- Last updated: 2026-12-20 (Gemini values unchanged, carried over from the previous Gemini generation - stale, see banner)

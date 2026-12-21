@@ -91,10 +91,12 @@ export async function listAvailableProviders(
 /** Static metadata — avoids instantiating providers just to list them */
 // FinOps: costs re-sourced on 2026-12-19 (Anthropic from its official pricing
 // page; the others from third-party price trackers, unverified against the
-// vendor page; Mistral 5 Nano is a preview and its price can change). Gemini
-// 3.8 Flash is at its standard paid rate (1.50/7.50 per 1M tokens) per
-// third-party trackers; an introductory 0.75/3.75 rate ends 2026-12-31. CO2
-// overlays are still carried over from the previous model generation and
+// vendor page; Mistral 5 Nano is a preview and its price can change).
+// Gemini 3.8 Flash is already billed at its standard paid rate (USD 1.50/7.50
+// per 1M input/output tokens, per third-party trackers, unverified against
+// Google's pricing page); an introductory USD 0.75/3.75 rate ends 2026-12-31.
+// After 2026-12-31: verify the standard rate on Google's page and drop this note.
+// CO2 overlays are still carried over from the previous model generation and
 // remain stale — TODO(finops): re-source CO2 per model (see CO2_METHODOLOGY.md).
 const PROVIDER_META: Record<ProviderId, LlmProviderConfig> = {
   anthropic: { id: 'anthropic', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', costPer1MInput: 2, costPer1MOutput: 10, co2ePer1kOutput: 8.75 },

@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeminiProvider } from './provider-gemini.js';
 
-type FetchCapture = { requestBody: Record<string, unknown> | undefined };
+type FetchCapture = { requestUrl?: string; requestBody: Record<string, unknown> | undefined };
 
 function stubFetch(capture: FetchCapture): () => void {
   const originalFetch = globalThis.fetch;
 
-  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    capture.requestUrl = String(input);
     capture.requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
     return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: 'ok' }] } }],
@@ -137,6 +138,31 @@ test('GeminiProvider forwards an explicit reasoning budget', async () => {
 
     const generationConfig = generationConfigOf(capture);
     assert.deepEqual(generationConfig.thinkingConfig, { thinkingBudget: 2048, includeThoughts: true });
+  } finally {
+    restoreFetch();
+  }
+});
+
+test('GeminiProvider exposes Gemini 3.8 Flash metadata and targets its generateContent endpoint', async () => {
+  const provider = new GeminiProvider();
+  assert.equal(provider.config.id, 'gemini');
+  assert.equal(provider.config.modelId, 'gemini-3.8-flash');
+  assert.equal(provider.config.label, 'Gemini 3.8 Flash');
+  assert.equal(provider.config.costPer1MInput, 1.5);
+  assert.equal(provider.config.costPer1MOutput, 7.5);
+  assert.equal(provider.config.co2ePer1kOutput, 8.1);
+
+  const capture: FetchCapture = { requestUrl: undefined, requestBody: undefined };
+  const restoreFetch = stubFetch(capture);
+
+  try {
+    await provider.generate({
+      system: 'system',
+      userMessage: 'user',
+      maxTokens: 123,
+    });
+
+    assert.match(capture.requestUrl ?? '', /\/models\/gemini-3\.8-flash:generateContent/);
   } finally {
     restoreFetch();
   }
