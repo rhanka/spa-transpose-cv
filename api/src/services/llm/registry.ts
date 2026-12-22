@@ -92,10 +92,10 @@ export async function listAvailableProviders(
 // FinOps: costs re-sourced on 2026-12-19 (Anthropic from its official pricing
 // page; the others from third-party price trackers, unverified against the
 // vendor page; Mistral 5 Nano is a preview and its price can change).
-// Gemini 3.8 Flash is already billed at its standard paid rate (USD 1.50/7.50
-// per 1M input/output tokens, per third-party trackers, unverified against
-// Google's pricing page); an introductory USD 0.75/3.75 rate ends 2026-12-31.
-// After 2026-12-31: verify the standard rate on Google's page and drop this note.
+// Gemini 3.8 Flash: USD 1.50/7.50 per 1M input/output tokens is Google's
+// Standard paid rate from 2027-01-01 (Google pricing page, checked 2026-12-22).
+// Until 2026-12-31 Google bills USD 0.75/3.75, so displayed costs are 2x the
+// list price until then. Drop this note after that date.
 // CO2 overlays are still carried over from the previous model generation and
 // remain stale — TODO(finops): re-source CO2 per model (see CO2_METHODOLOGY.md).
 const PROVIDER_META: Record<ProviderId, LlmProviderConfig> = {
