@@ -106,7 +106,7 @@ const results = await Promise.allSettled(
 
 `processCV` :
 1. Déchiffre le fichier source
-2. Extrait le texte (pdftotext / pandoc)
+2. Extrait le texte (pdftotext pour PDF, lecteur DOCX TypeScript, LibreOffice pour DOC)
 3. Appelle Claude API avec le prompt système (règles CLAUDE.md) + le texte du CV + le prompt utilisateur
 4. Claude retourne un JSON structuré avec les données du CV mappées
 5. Le script génère le DOCX via `banded-xml.ts` + `docx-tools.ts`
@@ -176,7 +176,7 @@ const results = await Promise.allSettled(
 | Backend | Hono + @hono/node-server, TypeScript |
 | Build | Vite (UI), esbuild (API) |
 | CV processing | banded-xml.ts, docx-tools.ts (port existant) |
-| Extraction texte | pdftotext (poppler-utils), pandoc |
+| Extraction texte | pdftotext (poppler-utils), lecture DOCX en TypeScript, conversion DOC via LibreOffice |
 | LLM | @anthropic-ai/sdk (Claude claude-sonnet-5) |
 | Chiffrement | Node.js crypto (AES-256-GCM + PBKDF2) |
 | Containerisation | Docker multi-stage |

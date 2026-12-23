@@ -51,7 +51,7 @@ spec:
               // Secret volumes expose files as symlinks: copy the targets.
               for (const name of fs.readdirSync(src)) {
                 if (name.startsWith('..')) continue;
-                fs.writeFileSync(path.join(dst, name), fs.readFileSync(path.join(src, name)));
+                fs.writeFileSync(path.join(dst, name), fs.readFileSync(path.join(src, name)), { mode: 0o600 });
               }
               let count = 0;
               for (const e of fs.readdirSync(dst, { recursive: true, withFileTypes: true })) {

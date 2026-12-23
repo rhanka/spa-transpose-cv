@@ -64,4 +64,5 @@ services:
       - "${UI_PORT:-5173}:${UI_CONTAINER_PORT:-5173}"
 
 volumes:
+  # TARGET=production: remove a pre-existing api_data volume (root-owned from old images) or chown it to 65532.
   api_data:
