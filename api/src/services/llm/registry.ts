@@ -91,14 +91,18 @@ export async function listAvailableProviders(
 /** Static metadata — avoids instantiating providers just to list them */
 // FinOps: costs re-sourced on 2026-12-19 (Anthropic from its official pricing
 // page; the others from third-party price trackers, unverified against the
-// vendor page; Mistral 5 Nano is a preview and its price can change). CO2
-// overlays are still carried over from the previous model generation and
+// vendor page; Mistral 5 Nano is a preview and its price can change).
+// Gemini 3.8 Flash: USD 1.50/7.50 per 1M input/output tokens is Google's
+// Standard paid rate from 2027-01-01 (Google pricing page, checked 2026-12-22).
+// Until 2026-12-31 Google bills USD 0.75/3.75, so displayed costs are 2x the
+// list price until then. Drop this note after that date.
+// CO2 overlays are still carried over from the previous model generation and
 // remain stale — TODO(finops): re-source CO2 per model (see CO2_METHODOLOGY.md).
 const PROVIDER_META: Record<ProviderId, LlmProviderConfig> = {
   anthropic: { id: 'anthropic', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', costPer1MInput: 2, costPer1MOutput: 10, co2ePer1kOutput: 8.75 },
   openai: { id: 'openai', modelId: 'gpt-6-luna', label: 'GPT-6 Luna', costPer1MInput: 0.10, costPer1MOutput: 0.50, co2ePer1kOutput: 1.44 },
   mistral: { id: 'mistral', modelId: 'mistral-5-nano', label: 'Mistral 5 Nano', costPer1MInput: 0.105, costPer1MOutput: 0.30, co2ePer1kOutput: 0.51 },
-  gemini: { id: 'gemini', modelId: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', costPer1MInput: 1.50, costPer1MOutput: 7.50, co2ePer1kOutput: 8.10 },
+  gemini: { id: 'gemini', modelId: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', costPer1MInput: 1.50, costPer1MOutput: 7.50, co2ePer1kOutput: 8.10 },
   cohere: { id: 'cohere', modelId: 'command-a-reasoning-08-2025', label: 'Command A Reasoning', costPer1MInput: 2.5, costPer1MOutput: 10, co2ePer1kOutput: 20.0 },
   muse: { id: 'muse', modelId: 'muse-ember-1.0', label: 'Muse Ember 1.0', costPer1MInput: 0.10, costPer1MOutput: 0.50, co2ePer1kOutput: 8.10 },
 };

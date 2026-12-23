@@ -6,8 +6,10 @@ const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 export class GeminiProvider implements LlmProvider {
   readonly config: LlmProviderConfig = {
     id: 'gemini',
-    modelId: 'gemini-4-hydrogen',
-    label: 'Gemini 4 Hydrogen',
+    modelId: 'gemini-3.8-flash',
+    label: 'Gemini 3.8 Flash',
+    // Keep in sync with PROVIDER_META.gemini in ./registry.ts (includes the
+    // pricing note and post-2026-12-31 verification reminder).
     costPer1MInput: 1.50,
     costPer1MOutput: 7.50,
     co2ePer1kOutput: 8.10,
@@ -39,10 +41,12 @@ export class GeminiProvider implements LlmProvider {
         includeThoughts: true,
       };
     } else {
-      // A request that does not ask for reasoning must not spend its output
-      // budget on thinking: Gemini 4 models think by default and can exhaust a
-      // small maxOutputTokens before producing any answer text.
-      (body.generationConfig as Record<string, unknown>).thinkingConfig = { thinkingBudget: 0 };
+      // Gemini 3.8 Flash thinks by default (medium, per Google thinking docs),
+      // so a request that does not ask for reasoning must still bound thinking
+      // before it can exhaust a small maxOutputTokens. thinkingBudget 0 was
+      // measured ignored on this QA (non-JSON) shape (2026-12-23, 187 thought
+      // tokens), so use thinkingLevel 'low' — send only one of the two fields.
+      (body.generationConfig as Record<string, unknown>).thinkingConfig = { thinkingLevel: 'low' };
     }
     return body;
   }
