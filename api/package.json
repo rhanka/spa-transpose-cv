@@ -20,7 +20,7 @@
     "@types/nodemailer": "^8.0.0",
     "@xmldom/xmldom": "^0.8.15",
     "cohere-ai": "^7.17.0",
-    "hono": "^4.13.17",
+    "hono": "^4.13.26",
     "hono-rate-limiter": "^0.5.3",
     "jszip": "^3.10.1",
     "nodemailer": "^10.6.3",
