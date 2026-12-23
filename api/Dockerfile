@@ -1,5 +1,62 @@
 # syntax=docker/dockerfile:1.4
-FROM node:24-alpine3.22 AS base
+# Base images: ghcr.io/rhanka/base/*, pinned by digest (source of truth: base-images rollout.json).
+#   node-dev: npm, busybox, bash, git, apk-tools. Build and dev only. No C toolchain, no Python.
+#   node:     runtime. No shell, no package manager, uid 65532, entrypoint /usr/bin/node.
+FROM ghcr.io/rhanka/base/node@sha256:5b1f222ce36091f57c82023e7c0b45ecdd24f28c72d40879e4f61c2f169ef5f5 AS runtime
+
+# Native tools and fonts, installed on top of a copy of the runtime image so that apk
+# resolves against exactly what production already ships (glibc, OpenSSL, CA bundle...).
+FROM ghcr.io/rhanka/base/node-dev@sha256:11975b72663ddc26496810c2619c41b4cdd398ec5bade50847f222264242f2dd AS native
+USER 0
+RUN apk add --no-cache curl
+COPY --from=runtime / /rootfs/
+# --no-scripts: the target tree has no shell, so package scripts and triggers cannot run.
+# libreoffice-26.8-core ships Writer without the pyuno package, which would pull in Python.
+# pandoc has no Wolfi package; no application code calls it (DOCX is read in TypeScript).
+RUN apk add --root /rootfs --no-cache --no-scripts \
+    fontconfig \
+    font-liberation \
+    font-noto \
+    font-noto-cjk \
+    font-opensans \
+    libreoffice-26.8-core \
+    poppler-utils \
+    ttf-dejavu
+# Lato (Celestial template rendering) and Inter (no Wolfi package) come from upstream, checksummed.
+RUN set -eu; \
+    lato=/rootfs/usr/share/fonts/lato; inter=/rootfs/usr/share/fonts/inter; \
+    mkdir -p "$lato" "$inter"; \
+    for f in Regular Bold Italic BoldItalic; do \
+      curl -fsSL -o "$lato/Lato-$f.ttf" "https://github.com/google/fonts/raw/main/ofl/lato/Lato-$f.ttf"; \
+    done; \
+    cd "$lato"; \
+    printf '%s  %s\n' \
+      d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251 Lato-Regular.ttf \
+      8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1 Lato-Bold.ttf \
+      e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786 Lato-Italic.ttf \
+      62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8 Lato-BoldItalic.ttf \
+      | sha256sum -c -; \
+    curl -fsSL -o /tmp/inter.zip https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip; \
+    echo "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e  /tmp/inter.zip" | sha256sum -c -; \
+    unzip -q -j /tmp/inter.zip 'extras/ttf/Inter-*.ttf' -d "$inter"; \
+    rm /tmp/inter.zip
+# fc-cache runs in a chroot so the cached font paths match production. Whole-second directory
+# mtimes keep that cache valid once COPY has dropped the nanoseconds (else 12 s on first use).
+# node and zoneinfo are dropped from the copy: the production base already has them.
+# terminfo is useless without a terminal. Hard links (terminfo, zoneinfo) break the layer written
+# by some builders when a tree is copied to another path; the final check keeps the tree link-free.
+RUN find /rootfs/usr/share/fonts -type d -exec touch -d '2026-01-01 00:00:00' {} + && \
+    chroot /rootfs /usr/bin/fc-cache -f && \
+    rm -rf /rootfs/usr/bin/node /rootfs/usr/share/zoneinfo /rootfs/etc/terminfo && \
+    mkdir /data && \
+    links="$(find /rootfs -xdev -type f -links +1)" && \
+    if [ -n "$links" ]; then echo "unexpected hard links:" >&2; echo "$links" >&2; exit 1; fi
+# Upstream's launcher is a shell script; this one runs on node (see the file header).
+COPY --chmod=0755 api/docker/libreoffice.cjs /rootfs/usr/bin/libreoffice
+
+FROM ghcr.io/rhanka/base/node-dev@sha256:11975b72663ddc26496810c2619c41b4cdd398ec5bade50847f222264242f2dd AS base
+# Root in build and dev stages only: dev bind-mounts sources owned by the host user.
+USER 0
 # Bound every native tool's scratch space inside /tmp (mounted as tmpfs at runtime).
 # No native tool may write to the writable layer (HOME, XDG_*, npm cache).
 ENV HOME=/tmp/home \
@@ -9,50 +66,37 @@ ENV HOME=/tmp/home \
     TMPDIR=/tmp \
     MAGICK_TMPDIR=/tmp \
     NPM_CONFIG_CACHE=/tmp/npm-cache \
-    SAL_USE_VCLPLUGIN=svp
-RUN npm install -g npm@latest
-# System deps for CV text extraction
-RUN apk add --no-cache \
-    fontconfig \
-    font-noto \
-    font-noto-cjk \
-    font-opensans \
-    font-inter \
-    poppler-utils \
-    libreoffice-writer \
-    pandoc \
-    ttf-dejavu \
-    ttf-liberation \
-    curl
-# Install Lato from Google Fonts upstream for Celestial template rendering
-RUN mkdir -p /usr/share/fonts/lato && \
-    cd /usr/share/fonts/lato && \
-    curl -fsSL -o Lato-Regular.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-Regular.ttf && \
-    curl -fsSL -o Lato-Bold.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-Bold.ttf && \
-    curl -fsSL -o Lato-Italic.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-Italic.ttf && \
-    curl -fsSL -o Lato-BoldItalic.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-BoldItalic.ttf && \
-    fc-cache -f
+    SAL_USE_VCLPLUGIN=svp \
+    LANG=C.UTF-8
+# npm comes from node-dev (11.x), pinned with the image digest: no `npm install -g npm@latest`.
 WORKDIR /app
 # Workspace manifests first so Docker can cache the install layer when only sources change.
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json ./
 COPY core/typescript/package.json core/typescript/
 COPY api/package.json api/
 COPY ui/package.json ui/
-RUN if [ -f package-lock.json ]; then npm ci; \
-    elif [ -f yarn.lock ]; then yarn install --frozen-lockfile; \
-    else npm install; fi
+
+FROM base AS prod-deps
+RUN npm ci --omit=dev --workspaces --include-workspace-root
+
+FROM base AS deps
+RUN npm ci
 COPY core/ core/
 COPY api/ api/
 COPY ui/ ui/
 WORKDIR /app/api
 
-FROM base AS development
+FROM deps AS development
+# Same native tools and fonts as production.
+COPY --from=native /rootfs/usr/ /usr/
+COPY --from=native /rootfs/etc/fonts/ /etc/fonts/
+COPY --from=native /rootfs/var/cache/fontconfig/ /var/cache/fontconfig/
 CMD ["npm", "run", "dev"]
 
-FROM base AS build
+FROM deps AS build
 RUN npm run build
 
-FROM node:24-alpine3.22 AS production
+FROM runtime AS production
 # Same scratch-space confinement as the base stage — keep native tools out of the writable layer.
 ENV HOME=/tmp/home \
     XDG_CONFIG_HOME=/tmp/xdg-config \
@@ -60,43 +104,19 @@ ENV HOME=/tmp/home \
     XDG_DATA_HOME=/tmp/xdg-data \
     TMPDIR=/tmp \
     MAGICK_TMPDIR=/tmp \
-    NPM_CONFIG_CACHE=/tmp/npm-cache \
-    SAL_USE_VCLPLUGIN=svp
-RUN npm install -g npm@latest
-RUN apk add --no-cache \
-    fontconfig \
-    font-noto \
-    font-noto-cjk \
-    font-opensans \
-    font-inter \
-    poppler-utils \
-    libreoffice-writer \
-    pandoc \
-    ttf-dejavu \
-    ttf-liberation \
-    curl
-# Install Lato from Google Fonts upstream for Celestial template rendering
-RUN mkdir -p /usr/share/fonts/lato && \
-    cd /usr/share/fonts/lato && \
-    curl -fsSL -o Lato-Regular.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-Regular.ttf && \
-    curl -fsSL -o Lato-Bold.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-Bold.ttf && \
-    curl -fsSL -o Lato-Italic.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-Italic.ttf && \
-    curl -fsSL -o Lato-BoldItalic.ttf https://github.com/google/fonts/raw/main/ofl/lato/Lato-BoldItalic.ttf && \
-    fc-cache -f
+    SAL_USE_VCLPLUGIN=svp \
+    LANG=C.UTF-8 \
+    NODE_ENV=production
+COPY --from=native /rootfs/ /
+COPY --from=native --chown=65532:65532 /data/ /data/
 WORKDIR /app
-ENV NODE_ENV=production
-# Workspace root + member manifests so npm can resolve the workspace graph for prod install.
-COPY --from=base /app/package.json ./
-COPY --from=base /app/package-lock.json* ./
-COPY --from=base /app/core/typescript/package.json core/typescript/
-COPY --from=base /app/api/package.json api/
-COPY --from=base /app/ui/package.json ui/
-RUN npm install --omit=dev --workspaces --include-workspace-root
+# Workspace root + member manifests, with the production dependencies resolved by npm ci.
+COPY --from=prod-deps /app/ ./
 COPY --from=build /app/api/dist api/dist
 # Runtime prompt assets loaded by @cv-transpose/core after API bundling.
-COPY --from=base /app/core/spec core/spec
+COPY --from=deps /app/core/spec core/spec
 # Template and toolkit files (live under the api workspace)
-COPY --from=base /app/api/templates api/templates
-RUN mkdir -p /data
+COPY --from=deps /app/api/templates api/templates
 WORKDIR /app/api
-CMD ["node", "dist/index.js"]
+# The base entrypoint is /usr/bin/node; uid 65532 is inherited from the base image.
+CMD ["dist/index.js"]
