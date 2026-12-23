@@ -28,7 +28,7 @@ function generationConfigOf(capture: FetchCapture): Record<string, unknown> {
   return capture.requestBody?.generationConfig as Record<string, unknown>;
 }
 
-test('GeminiProvider disables thinking when reasoning is not requested', async () => {
+test('GeminiProvider uses thinkingLevel low when reasoning is not requested', async () => {
   const capture: FetchCapture = { requestBody: undefined };
   const restoreFetch = stubFetch(capture);
 
@@ -40,13 +40,15 @@ test('GeminiProvider disables thinking when reasoning is not requested', async (
       enableReasoning: false,
     });
 
-    assert.deepEqual(generationConfigOf(capture).thinkingConfig, { thinkingBudget: 0 });
+    const thinkingConfig = generationConfigOf(capture).thinkingConfig as Record<string, unknown>;
+    assert.deepEqual(thinkingConfig, { thinkingLevel: 'low' });
+    assert.equal('thinkingBudget' in thinkingConfig, false);
   } finally {
     restoreFetch();
   }
 });
 
-test('GeminiProvider disables thinking when neither reasoning nor response format is requested (mesh-client-bridge shape)', async () => {
+test('GeminiProvider uses thinkingLevel low when neither reasoning nor response format is requested (mesh-client-bridge shape)', async () => {
   const capture: FetchCapture = { requestBody: undefined };
   const restoreFetch = stubFetch(capture);
 
@@ -57,7 +59,9 @@ test('GeminiProvider disables thinking when neither reasoning nor response forma
       maxTokens: 8192,
     });
 
-    assert.deepEqual(generationConfigOf(capture).thinkingConfig, { thinkingBudget: 0 });
+    const thinkingConfig = generationConfigOf(capture).thinkingConfig as Record<string, unknown>;
+    assert.deepEqual(thinkingConfig, { thinkingLevel: 'low' });
+    assert.equal('thinkingBudget' in thinkingConfig, false);
   } finally {
     restoreFetch();
   }
