@@ -37,7 +37,7 @@ spec:
   scaleTargetRef:
     deployment: transpose-cv-ui
     service: transpose-cv-ui
-    port: 5173
+    port: 8080
   replicas:
     min: 0
     max: 2

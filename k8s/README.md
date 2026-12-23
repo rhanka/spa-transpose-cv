@@ -24,11 +24,11 @@ The `poc-k8s` lane owns:
 
 ## Application shape
 
-- UI: SvelteKit static build served by nginx on port `5173`
+- UI: SvelteKit static build served by unprivileged nginx on port `8080`
 - API: Node/Hono on port `8686`, health endpoint `/api/health`
 - Ingress: one host, `https://transpose-cv.sent-tech.ca`
   - `/api` -> `transpose-cv-api:8686`
-  - `/` -> `transpose-cv-ui:5173`
+  - `/` -> `transpose-cv-ui:8080`
 - No DB.
 - One PVC: `transpose-cv-seat-keyring` (1 GiB, RWO), mounted only by the single api replica at `/keyring`, holding the encrypted llm-mesh seat keyring for the muse provider (see `docs/operator/muse-seat-keyring-import.md`). Runtime tenant/config/template storage is OVH Object Storage (BHS, S3-compatible) via `TENANT_STORAGE_BACKEND=s3`.
 - API uses in-memory `emptyDir` mounts for native tool scratch space:
