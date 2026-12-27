@@ -39,6 +39,11 @@ services:
       - SMTP_FROM=${SMTP_FROM}
     ports:
       - "${API_PORT:-8686}:8686"
+    networks:
+      default:
+        aliases:
+          # Upstream name used by ui/nginx/default.conf (the Kubernetes Service name).
+          - transpose-cv-api
     volumes:
       - api_data:/data
     tmpfs:
