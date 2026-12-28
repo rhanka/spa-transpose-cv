@@ -16,16 +16,15 @@ COPY --from=runtime / /rootfs/
 RUN apk add --root /rootfs --no-cache --no-scripts \
     fontconfig \
     font-liberation \
-    font-noto \
     font-noto-cjk \
-    font-opensans \
     libreoffice-26.8-core \
     poppler-utils \
     ttf-dejavu
-# Lato (Celestial template rendering) and Inter (no Wolfi package) come from upstream, checksummed.
+# Lato (Celestial template rendering) comes from upstream, checksummed.
+# Inter is removed from the api image: only the UI shell's CSS variables reference it.
 RUN set -eu; \
-    lato=/rootfs/usr/share/fonts/lato; inter=/rootfs/usr/share/fonts/inter; \
-    mkdir -p "$lato" "$inter"; \
+    lato=/rootfs/usr/share/fonts/lato; \
+    mkdir -p "$lato"; \
     for f in Regular Bold Italic BoldItalic; do \
       curl -fsSL -o "$lato/Lato-$f.ttf" "https://github.com/google/fonts/raw/main/ofl/lato/Lato-$f.ttf"; \
     done; \
@@ -35,11 +34,67 @@ RUN set -eu; \
       8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1 Lato-Bold.ttf \
       e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786 Lato-Italic.ttf \
       62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8 Lato-BoldItalic.ttf \
-      | sha256sum -c -; \
-    curl -fsSL -o /tmp/inter.zip https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip; \
-    echo "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e  /tmp/inter.zip" | sha256sum -c -; \
-    unzip -q -j /tmp/inter.zip 'extras/ttf/Inter-*.ttf' -d "$inter"; \
-    rm /tmp/inter.zip
+      | sha256sum -c -
+# lo-light: targeted LibreOffice removal, step 1a — data only (UI icon sets, non-Writer
+# module configs, gallery/templates/help). Disjoint paths, see lo-light study section (b).
+RUN rm -rf \
+    /rootfs/usr/lib/libreoffice/share/config/images_karasa_jaga_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_elementary_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_karasa_jaga.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_elementary.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sukapura_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sukapura_dark_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_colibre_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sukapura.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_colibre_dark_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_colibre.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sukapura_dark.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_colibre_dark.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sifr.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sifr_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sifr_dark_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_sifr_dark.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_breeze.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_breeze_dark.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_breeze_dark_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/images_breeze_svg.zip \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/scalc \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/sweb \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/simpress \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/sabpilot \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/sdraw \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/sbibliography \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/schart \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/spropctrlr \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/smath \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/scanner \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/BasicIDE \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbapp \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/sglobal \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbquery \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/swxform \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbtdata \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/swform \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbtable \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbreport \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbrelation \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/swreport \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/StartModule \
+    /rootfs/usr/lib/libreoffice/share/config/soffice.cfg/modules/dbbrowser \
+    /rootfs/usr/lib/libreoffice/share/gallery \
+    /rootfs/usr/lib/libreoffice/share/template \
+    /rootfs/usr/lib/libreoffice/share/xslt \
+    /rootfs/usr/lib/libreoffice/share/basic \
+    /rootfs/usr/lib/libreoffice/share/uno_packages \
+    /rootfs/usr/lib/libreoffice/help \
+    /rootfs/usr/lib/libreoffice/readmes \
+    /rootfs/usr/lib/libreoffice/CREDITS.fodt \
+    /rootfs/usr/lib/libreoffice/share/wizards \
+    /rootfs/usr/lib/libreoffice/share/wordbook \
+    /rootfs/usr/lib/libreoffice/share/tipoftheday \
+    /rootfs/usr/lib/libreoffice/share/toolbarmode \
+    /rootfs/usr/lib/libreoffice/share/palette \
+    /rootfs/usr/lib/libreoffice/share/themes
 # fc-cache runs in a chroot so the cached font paths match production. Whole-second directory
 # mtimes keep that cache valid once COPY has dropped the nanoseconds (else 12 s on first use).
 # node and zoneinfo are dropped from the copy: the production base already has them.
@@ -117,6 +172,8 @@ COPY --from=build /app/api/dist api/dist
 COPY --from=deps /app/core/spec core/spec
 # Template and toolkit files (live under the api workspace)
 COPY --from=deps /app/api/templates api/templates
+# Lato TTF for the orchestrator's DOCX font embedding (defaultLatoSource(process.cwd())).
+COPY --from=deps /app/api/assets/fonts/lato api/assets/fonts/lato
 WORKDIR /app/api
 # The base entrypoint is /usr/bin/node; uid 65532 is inherited from the base image.
 CMD ["dist/index.js"]
