@@ -92,11 +92,11 @@ volume. That is not a backup. The keyring holds a live OAuth grant that the api
 refreshes in place, so a copy goes stale; on loss, re-enroll offline (section 1)
 and re-import (section 2).
 
-The api image runs as root (no `USER` in `api/Dockerfile`), so the init
-container and the import Job can create `/keyring/runtime` on a fresh Cinder
-volume (root:root 0755) without `fsGroup`. If the image ever switches to a
-non-root user, add `securityContext: {fsGroup: <gid>, fsGroupChangePolicy:
-OnRootMismatch}` to both pod specs.
+The api image runs as uid 65532 and has no shell. The `seat-keyring-perms` init
+container and the import Job therefore run `node` as root (`runAsUser: 0`), and
+hand `/keyring` over to uid 65532: a fresh Cinder volume is root:root 0755, and
+files written by earlier root images are root-owned. `fsGroup` is not used: it
+does not change file owners and adds group permissions that llm-mesh rejects.
 
 ## Prerequisite (platform)
 

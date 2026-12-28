@@ -24,13 +24,31 @@ spec:
         # llm-mesh refuses a keyring dir that is not exactly 0700 with 0600
         # files (KeyringInsecurePermissionsError). Normalize before the api
         # starts; the api is the only writer (single replica, Recreate).
+        # The api image has no shell, hence node. It runs as uid 65532 while the
+        # volume is root-owned (fresh, or written by earlier root images), so
+        # this container alone runs as root to hand the volume over.
         - name: seat-keyring-perms
           image: ghcr.io/rhanka/transpose-cv-api:REPLACE_WITH_GIT_SHA
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
           command:
-            - sh
-            - -c
-            - mkdir -p /keyring/runtime && chmod 0700 /keyring/runtime && find /keyring/runtime -type f -exec chmod 0600 {} +
+            - node
+            - -e
+            - |
+              const fs = require('node:fs');
+              const path = require('node:path');
+              const uid = 65532;
+              const root = '/keyring';
+              const runtime = path.join(root, 'runtime');
+              fs.mkdirSync(runtime, { recursive: true });
+              fs.chownSync(root, uid, uid);
+              for (const e of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+                const p = path.join(e.parentPath, e.name);
+                fs.lchownSync(p, uid, uid);
+                if (e.isFile() && p.startsWith(runtime + path.sep)) fs.chmodSync(p, 0o600);
+              }
+              fs.chmodSync(runtime, 0o700);
           volumeMounts:
             - name: seat-keyring
               mountPath: /keyring
@@ -40,7 +58,7 @@ spec:
               memory: 32Mi
             limits:
               cpu: 100m
-              memory: 64Mi
+              memory: 128Mi
       containers:
         - name: api
           image: ghcr.io/rhanka/transpose-cv-api:REPLACE_WITH_GIT_SHA

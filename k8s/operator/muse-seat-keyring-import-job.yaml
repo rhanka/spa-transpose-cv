@@ -26,27 +26,44 @@ spec:
         - name: import
           image: ghcr.io/rhanka/transpose-cv-api:REPLACE_WITH_LIVE_API_SHA
           imagePullPolicy: IfNotPresent
+          # The api image has no shell, hence node. Root: the import Secret is
+          # root-only (0400) and the volume may be root-owned; files are handed
+          # over to the api uid (65532).
+          securityContext:
+            runAsUser: 0
           command:
-            - sh
-            - -ec
+            - node
+            - -e
             - |
-              dst=/keyring/runtime
-              mkdir -p "$dst"
-              chmod 0700 "$dst"
-              # The master key is NOT in the keyring dir (it comes from the
-              # transpose-cv-seat-keyring-key Secret); refuse a stray .key.
-              if [ -e /import/.key ]; then
-                echo "abort: import must not carry a .key file" >&2
-                exit 3
-              fi
-              # Secret volumes expose files as symlinks: copy the targets.
-              for f in /import/* /import/.[!.]*; do
-                [ -e "$f" ] || continue
-                case "$(basename "$f")" in ..data|..*) continue ;; esac
-                cp -L "$f" "$dst/$(basename "$f")"
-              done
-              find "$dst" -type f -exec chmod 0600 {} +
-              echo "imported $(find "$dst" -type f | wc -l) files"
+              const fs = require('node:fs');
+              const path = require('node:path');
+              const uid = 65532;
+              const src = '/import';
+              const dst = '/keyring/runtime';
+              // The master key is NOT in the keyring dir (it comes from the
+              // transpose-cv-seat-keyring-key Secret); refuse a stray .key.
+              if (fs.existsSync(path.join(src, '.key'))) {
+                console.error('abort: import must not carry a .key file');
+                process.exit(3);
+              }
+              fs.mkdirSync(dst, { recursive: true });
+              fs.chownSync('/keyring', uid, uid);
+              // Secret volumes expose files as symlinks: copy the targets.
+              for (const name of fs.readdirSync(src)) {
+                if (name.startsWith('..')) continue;
+                fs.writeFileSync(path.join(dst, name), fs.readFileSync(path.join(src, name)), { mode: 0o600 });
+              }
+              let count = 0;
+              for (const e of fs.readdirSync(dst, { recursive: true, withFileTypes: true })) {
+                const p = path.join(e.parentPath, e.name);
+                fs.lchownSync(p, uid, uid);
+                if (!e.isFile()) continue;
+                fs.chmodSync(p, 0o600);
+                count += 1;
+              }
+              fs.chownSync(dst, uid, uid);
+              fs.chmodSync(dst, 0o700);
+              console.log('imported ' + count + ' files');
           volumeMounts:
             - name: seat-keyring
               mountPath: /keyring
