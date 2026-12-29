@@ -1,0 +1,24 @@
+{
+  "name": "cv-ui-next",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Preact + Signals UI of the CV app, built on the Sentropic design system (lot 1: shell, served under /next/).",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "@sentropic/design-system-preact": "^0.2.0",
+    "@sentropic/design-system-themes": "^0.23.0",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
+  }
+}
